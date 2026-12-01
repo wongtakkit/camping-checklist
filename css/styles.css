@@ -1105,6 +1105,9 @@ body {
   font-weight: 700;
   color: var(--text-body);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-primary {
@@ -1118,6 +1121,9 @@ body {
   font-weight: 700;
   color: #FFFFFF;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-outline-primary {
@@ -1131,6 +1137,9 @@ body {
   font-weight: 700;
   color: var(--pine-deep);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-danger-ghost {
