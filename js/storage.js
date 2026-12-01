@@ -16,14 +16,21 @@ export function loadJSON(key, fallback) {
 }
 
 export function saveState({ meta, categories, members, items }) {
-  localStorage.setItem(META_KEY, JSON.stringify(meta));
-  localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
-  localStorage.setItem(MEMBERS_KEY, JSON.stringify(members));
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  try {
+    localStorage.setItem(META_KEY, JSON.stringify(meta));
+    localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+    localStorage.setItem(MEMBERS_KEY, JSON.stringify(members));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error };
+  }
 }
 
 export function saveCollapsed(collapsedCategories) {
-  localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsedCategories));
+  try {
+    localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsedCategories));
+  } catch (e) {}
 }
 
 export function migrateItems(rawList, members) {
@@ -78,4 +85,18 @@ export function migrateItems(rawList, members) {
       checks: {}
     };
   });
+}
+
+export function ensureValidCategories(categories, items) {
+  const catIds = new Set(categories.map(c => c.id));
+  const orphans = items.filter(i => !catIds.has(i.category));
+  if (orphans.length === 0) return 0;
+
+  if (!catIds.has('cat_uncategorized')) {
+    categories.push({ id: 'cat_uncategorized', name: '未分類', icon: 'backpack' });
+  }
+  orphans.forEach(i => {
+    i.category = 'cat_uncategorized';
+  });
+  return orphans.length;
 }

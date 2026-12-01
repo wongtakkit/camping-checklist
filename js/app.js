@@ -15,42 +15,171 @@ import {
   loadJSON,
   saveState,
   saveCollapsed,
-  migrateItems
+  migrateItems,
+  ensureValidCategories
 } from './storage.js';
 import {
   escapeHtml,
   isItemDone,
+  matchesFilter,
+  sortCompletedToBottom,
+  updateItemRowInPlace,
   renderMeta,
   renderCategoryDropdowns,
+  renderProgress,
+  renderFilters,
   renderCategories,
   renderAll
 } from './render.js';
 
 const initialMembers = loadJSON(MEMBERS_KEY, DEFAULT_MEMBERS);
+const initialCategories = loadJSON(CATEGORIES_KEY, DEFAULT_CATEGORIES);
+const initialItems = migrateItems(loadJSON(STORAGE_KEY, DEFAULT_ITEMS), initialMembers);
+
+ensureValidCategories(initialCategories, initialItems);
 
 const state = {
   meta: loadJSON(META_KEY, DEFAULT_META),
-  categories: loadJSON(CATEGORIES_KEY, DEFAULT_CATEGORIES),
+  categories: initialCategories,
   members: initialMembers,
-  items: migrateItems(loadJSON(STORAGE_KEY, DEFAULT_ITEMS), initialMembers),
+  items: initialItems,
   collapsedCategories: loadJSON(COLLAPSE_KEY, {}),
   activeFilter: 'all',
   activeCategoryFilter: 'all',
   searchQuery: ''
 };
 
+sortCompletedToBottom(state);
+
 let selectedOwnerTypeInModal = 'shared';
 let selectedOwnerIdInModal = '';
 let selectedMemberColor = 'pine';
 let selectedIconInCatModal = 'backpack';
 
-function showToast(msg) {
+// Register Service Worker for offline support (#03)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// Toast with optional action & error state (#15, #17)
+let toastActionCallback = null;
+function showToast(msg, { isError = false, actionLabel = '', onAction = null, duration = 2400 } = {}) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
+  const msgEl = document.getElementById('toastMsg');
+  const actionBtn = document.getElementById('toastAction');
+
+  msgEl.textContent = msg;
+  el.classList.toggle('error', isError);
+
+  if (actionLabel && typeof onAction === 'function') {
+    toastActionCallback = onAction;
+    actionBtn.textContent = actionLabel;
+    actionBtn.style.display = 'inline-block';
+  } else {
+    toastActionCallback = null;
+    actionBtn.style.display = 'none';
+  }
+
   el.classList.add('show');
   clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => el.classList.remove('show'), 2200);
+  showToast._timer = setTimeout(() => {
+    el.classList.remove('show');
+    toastActionCallback = null;
+  }, actionLabel ? Math.max(duration, 4500) : duration);
 }
+
+document.getElementById('toastAction').addEventListener('click', () => {
+  if (typeof toastActionCallback === 'function') {
+    const fn = toastActionCallback;
+    toastActionCallback = null;
+    document.getElementById('toast').classList.remove('show');
+    fn();
+  }
+});
+
+function saveAndNotify() {
+  const res = saveState(state);
+  if (!res.ok) {
+    showToast('儲存失敗（瀏覽器空間受限），請立即匯出備份！', { isError: true, duration: 5000 });
+    return false;
+  }
+  return true;
+}
+
+// Accessible Modal Stack + inert + Focus Trap (#07)
+const modalStack = [];
+
+function getFocusableElements(container) {
+  return Array.from(
+    container.querySelectorAll('button:not([disabled]):not([style*="display: none"]):not([style*="display:none"]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+  ).filter(el => el.offsetParent !== null);
+}
+
+function openModalEl(modalId, focusSelector = null) {
+  const el = document.getElementById(modalId);
+  if (!el) return;
+  if (!modalStack.some(entry => entry.id === modalId)) {
+    modalStack.push({ id: modalId, opener: document.activeElement });
+  }
+  el.removeAttribute('inert');
+  el.classList.add('open');
+  setTimeout(() => {
+    const target = focusSelector ? el.querySelector(focusSelector) : getFocusableElements(el)[0];
+    if (target) target.focus();
+  }, 40);
+}
+
+function closeModalEl(modalId) {
+  const el = document.getElementById(modalId);
+  if (!el || !el.classList.contains('open')) return;
+  el.classList.remove('open');
+  el.setAttribute('inert', '');
+
+  const idx = modalStack.findIndex(entry => entry.id === modalId);
+  let opener = null;
+  if (idx !== -1) {
+    opener = modalStack[idx].opener;
+    modalStack.splice(idx, 1);
+  }
+  if (modalStack.length > 0) {
+    const topEl = document.getElementById(modalStack[modalStack.length - 1].id);
+    const first = topEl && getFocusableElements(topEl)[0];
+    if (first) first.focus();
+  } else if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
+    opener.focus();
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && modalStack.length > 0) {
+    const topId = modalStack[modalStack.length - 1].id;
+    const topEl = document.getElementById(topId);
+    const focusables = topEl ? getFocusableElements(topEl) : [];
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+    return;
+  }
+
+  if (e.key === 'Escape') {
+    if (modalStack.length > 0) {
+      const topId = modalStack[modalStack.length - 1].id;
+      closeModalEl(topId);
+      return;
+    }
+    closeSettingsMenu();
+    document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
+  }
+});
 
 // Item Modal
 function renderOwnerGrid() {
@@ -93,12 +222,17 @@ function openItemModal(item = null, presetCategoryId = null) {
   document.getElementById('btnSaveAndNext').style.display = item ? 'none' : 'inline-flex';
   document.getElementById('btnDeleteInModal').style.display = item ? 'inline-flex' : 'none';
 
-  document.getElementById('itemModal').classList.add('open');
-  setTimeout(() => document.getElementById('inputName').focus(), 50);
+  openModalEl('itemModal', '#inputName');
 }
 
-function closeItemModal() {
-  document.getElementById('itemModal').classList.remove('open');
+function resetAllFilters() {
+  state.activeFilter = 'all';
+  state.activeCategoryFilter = 'all';
+  state.searchQuery = '';
+  const searchInput = document.getElementById('searchInput');
+  searchInput.value = '';
+  document.getElementById('searchClear').classList.remove('visible');
+  renderAll(state);
 }
 
 function saveItemFromModal(keepOpen = false) {
@@ -112,6 +246,8 @@ function saveItemFromModal(keepOpen = false) {
   const note = document.getElementById('inputNote').value.trim();
   const buyDay = document.getElementById('inputBuyDay').checked;
 
+  let targetItem = null;
+
   if (id) {
     const item = state.items.find(i => i.id === id);
     if (item) {
@@ -122,10 +258,11 @@ function saveItemFromModal(keepOpen = false) {
       item.ownerId = selectedOwnerTypeInModal === 'member' ? selectedOwnerIdInModal : '';
       item.buyDay = buyDay;
       if (!item.checks) item.checks = {};
+      targetItem = item;
     }
     showToast('已更新裝備');
   } else {
-    state.items.push({
+    targetItem = {
       id: 'i_' + Date.now(),
       category,
       name,
@@ -135,14 +272,28 @@ function saveItemFromModal(keepOpen = false) {
       buyDay,
       checked: false,
       checks: {}
-    });
+    };
+    state.items.push(targetItem);
     state.collapsedCategories[category] = false;
     saveCollapsed(state.collapsedCategories);
-    showToast('已新增裝備');
   }
 
-  saveState(state);
+  const savedOk = saveAndNotify();
   renderAll(state);
+
+  if (savedOk && !id && targetItem && !matchesFilter(targetItem, state)) {
+    showToast(`已新增「${targetItem.name}」，但被目前篩選隱藏`, {
+      actionLabel: '顯示',
+      onAction: () => {
+        resetAllFilters();
+        state.collapsedCategories[category] = false;
+        saveCollapsed(state.collapsedCategories);
+        renderAll(state);
+      }
+    });
+  } else if (savedOk && !id) {
+    showToast('已新增裝備');
+  }
 
   if (keepOpen && !id) {
     document.getElementById('inputName').value = '';
@@ -150,7 +301,7 @@ function saveItemFromModal(keepOpen = false) {
     document.getElementById('inputBuyDay').checked = false;
     document.getElementById('inputName').focus();
   } else {
-    closeItemModal();
+    closeModalEl('itemModal');
   }
 }
 
@@ -169,24 +320,14 @@ function openCategoryModal(cat = null) {
   document.getElementById('inputCatName').value = cat ? cat.name : '';
   selectedIconInCatModal = cat ? cat.icon : 'backpack';
   renderIconPicker();
-  document.getElementById('categoryModal').classList.add('open');
-  setTimeout(() => document.getElementById('inputCatName').focus(), 50);
-}
-
-function closeCategoryModal() {
-  document.getElementById('categoryModal').classList.remove('open');
+  openModalEl('categoryModal', '#inputCatName');
 }
 
 // Title Modal
 function openTitleModal() {
   document.getElementById('inputTitle').value = state.meta.title || '';
   document.getElementById('inputSubtitle').value = state.meta.subtitle || '';
-  document.getElementById('titleModal').classList.add('open');
-  setTimeout(() => document.getElementById('inputTitle').focus(), 50);
-}
-
-function closeTitleModal() {
-  document.getElementById('titleModal').classList.remove('open');
+  openModalEl('titleModal', '#inputTitle');
 }
 
 // Members Modal
@@ -225,11 +366,7 @@ function resetMemberForm() {
 function openMembersModal() {
   renderMembersList();
   resetMemberForm();
-  document.getElementById('membersModal').classList.add('open');
-}
-
-function closeMembersModal() {
-  document.getElementById('membersModal').classList.remove('open');
+  openModalEl('membersModal', '#inputMemberName');
 }
 
 // Settings Menu
@@ -240,18 +377,19 @@ function closeSettingsMenu() {
   btn.setAttribute('aria-expanded', 'false');
 }
 
-// WhatsApp Summary Copy
+// Filter-aware WhatsApp Summary Copy (#05)
 function formatPendingSummary() {
   const { items, categories, members, meta } = state;
-  const pending = items.filter(i => !isItemDone(i, members));
-  if (pending.length === 0) {
-    return `${meta.title || 'Camping Checklist'}\n全部裝備已齊備！`;
+  const visiblePending = items.filter(i => matchesFilter(i, state) && !isItemDone(i, members));
+
+  if (visiblePending.length === 0) {
+    return `${meta.title || 'Camping Checklist'}\n目前篩選範圍內全部裝備已齊備！`;
   }
 
-  const lines = [`${meta.title || 'Camping Checklist'}（未完成清單：${pending.length} 項）`];
+  const lines = [`${meta.title || 'Camping Checklist'}（未完成清單：${visiblePending.length} 項）`];
   if (meta.subtitle) lines.push(meta.subtitle);
 
-  const buyDayPending = pending.filter(i => i.buyDay);
+  const buyDayPending = visiblePending.filter(i => i.buyDay);
   if (buyDayPending.length > 0) {
     lines.push('', '【當日買】');
     buyDayPending.forEach(i => {
@@ -261,7 +399,7 @@ function formatPendingSummary() {
   }
 
   categories.forEach(cat => {
-    const catPending = pending.filter(i => i.category === cat.id);
+    const catPending = visiblePending.filter(i => i.category === cat.id);
     if (catPending.length === 0) return;
     lines.push('', `【${cat.name}】`);
     catPending.forEach(i => {
@@ -305,12 +443,28 @@ async function copyTextToClipboard(text) {
   return ok;
 }
 
+function downloadBackupJson(prefix = 'camping-checklist') {
+  const payload = {
+    meta: state.meta,
+    categories: state.categories,
+    members: state.members,
+    items: state.items
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${prefix}-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 // Event Listeners
 document.getElementById('btnEditTitle').addEventListener('click', openTitleModal);
-document.getElementById('btnCloseTitleModal').addEventListener('click', closeTitleModal);
-document.getElementById('btnCancelTitleModal').addEventListener('click', closeTitleModal);
+document.getElementById('btnCloseTitleModal').addEventListener('click', () => closeModalEl('titleModal'));
+document.getElementById('btnCancelTitleModal').addEventListener('click', () => closeModalEl('titleModal'));
 document.getElementById('titleModal').addEventListener('click', e => {
-  if (e.target.id === 'titleModal') closeTitleModal();
+  if (e.target.id === 'titleModal') closeModalEl('titleModal');
 });
 
 document.getElementById('titleForm').addEventListener('submit', e => {
@@ -319,10 +473,9 @@ document.getElementById('titleForm').addEventListener('submit', e => {
   if (!title) return;
   state.meta.title = title;
   state.meta.subtitle = document.getElementById('inputSubtitle').value.trim();
-  saveState(state);
-  closeTitleModal();
+  if (saveAndNotify()) showToast('已更新標題');
+  closeModalEl('titleModal');
   renderMeta(state.meta);
-  showToast('已更新標題');
 });
 
 document.getElementById('categoryFilter').addEventListener('change', e => {
@@ -352,6 +505,13 @@ searchClear.addEventListener('click', () => {
   renderCategories(state);
 });
 
+document.getElementById('btnSortDone').addEventListener('click', () => {
+  sortCompletedToBottom(state);
+  saveAndNotify();
+  renderCategories(state);
+  showToast('已完成項目已整理到底部');
+});
+
 document.getElementById('btnToggleAll').addEventListener('click', () => {
   const anyExpanded = state.categories.some(c => !state.collapsedCategories[c.id]);
   state.categories.forEach(c => { state.collapsedCategories[c.id] = anyExpanded; });
@@ -360,10 +520,10 @@ document.getElementById('btnToggleAll').addEventListener('click', () => {
 });
 
 document.getElementById('btnAddCategory').addEventListener('click', () => openCategoryModal(null));
-document.getElementById('btnCloseCatModal').addEventListener('click', closeCategoryModal);
-document.getElementById('btnCancelCatModal').addEventListener('click', closeCategoryModal);
+document.getElementById('btnCloseCatModal').addEventListener('click', () => closeModalEl('categoryModal'));
+document.getElementById('btnCancelCatModal').addEventListener('click', () => closeModalEl('categoryModal'));
 document.getElementById('categoryModal').addEventListener('click', e => {
-  if (e.target.id === 'categoryModal') closeCategoryModal();
+  if (e.target.id === 'categoryModal') closeModalEl('categoryModal');
 });
 
 document.getElementById('iconPickerGrid').addEventListener('click', e => {
@@ -385,17 +545,16 @@ document.getElementById('categoryForm').addEventListener('submit', e => {
       cat.name = name;
       cat.icon = selectedIconInCatModal;
     }
-    showToast('已更新分類');
+    if (saveAndNotify()) showToast('已更新分類');
   } else {
     const newId = 'cat_' + Date.now();
     state.categories.push({ id: newId, name, icon: selectedIconInCatModal });
     state.collapsedCategories[newId] = false;
     saveCollapsed(state.collapsedCategories);
-    showToast('已新增分類');
+    if (saveAndNotify()) showToast('已新增分類');
   }
 
-  saveState(state);
-  closeCategoryModal();
+  closeModalEl('categoryModal');
   renderAll(state);
 });
 
@@ -403,6 +562,19 @@ document.getElementById('categoriesList').addEventListener('click', e => {
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
   const action = btn.dataset.action;
+
+  if (action === 'empty-add-cat') {
+    openCategoryModal(null);
+    return;
+  }
+  if (action === 'empty-add-item') {
+    openItemModal(null);
+    return;
+  }
+  if (action === 'clear-filters') {
+    resetAllFilters();
+    return;
+  }
 
   if (action === 'more-cat') {
     e.stopPropagation();
@@ -444,9 +616,8 @@ document.getElementById('categoriesList').addEventListener('click', e => {
       state.categories = state.categories.filter(c => c.id !== cat.id);
       state.items = state.items.filter(i => i.category !== cat.id);
       if (state.activeCategoryFilter === cat.id) state.activeCategoryFilter = 'all';
-      saveState(state);
+      if (saveAndNotify()) showToast('已刪除分類');
       renderAll(state);
-      showToast('已刪除分類');
     }
     return;
   }
@@ -457,14 +628,18 @@ document.getElementById('categoriesList').addEventListener('click', e => {
 
   if (action === 'toggle') {
     item.checked = !item.checked;
-    saveState(state);
-    renderAll(state);
+    saveAndNotify();
+    updateItemRowInPlace(item, state);
+    renderProgress(state);
+    renderFilters(state);
   } else if (action === 'toggle-member') {
     const mId = btn.dataset.memberId;
     if (!item.checks || typeof item.checks !== 'object') item.checks = {};
     item.checks[mId] = !item.checks[mId];
-    saveState(state);
-    renderAll(state);
+    saveAndNotify();
+    updateItemRowInPlace(item, state, mId);
+    renderProgress(state);
+    renderFilters(state);
   } else if (action === 'edit') {
     openItemModal(item);
   }
@@ -479,10 +654,10 @@ document.getElementById('ownerGrid').addEventListener('click', e => {
 });
 
 document.getElementById('btnAdd').addEventListener('click', () => openItemModal(null));
-document.getElementById('btnCloseItemModal').addEventListener('click', closeItemModal);
-document.getElementById('btnCancelItemModal').addEventListener('click', closeItemModal);
+document.getElementById('btnCloseItemModal').addEventListener('click', () => closeModalEl('itemModal'));
+document.getElementById('btnCancelItemModal').addEventListener('click', () => closeModalEl('itemModal'));
 document.getElementById('itemModal').addEventListener('click', e => {
-  if (e.target.id === 'itemModal') closeItemModal();
+  if (e.target.id === 'itemModal') closeModalEl('itemModal');
 });
 
 document.getElementById('itemForm').addEventListener('submit', e => {
@@ -500,18 +675,17 @@ document.getElementById('btnDeleteInModal').addEventListener('click', () => {
   if (!item) return;
   if (confirm(`確定要刪除「${item.name}」嗎？`)) {
     state.items = state.items.filter(i => i.id !== id);
-    saveState(state);
-    closeItemModal();
+    if (saveAndNotify()) showToast('已刪除裝備');
+    closeModalEl('itemModal');
     renderAll(state);
-    showToast('已刪除裝備');
   }
 });
 
 document.getElementById('btnManageMembers').addEventListener('click', openMembersModal);
-document.getElementById('btnCloseMembersModal').addEventListener('click', closeMembersModal);
+document.getElementById('btnCloseMembersModal').addEventListener('click', () => closeModalEl('membersModal'));
 document.getElementById('btnCancelMemberEdit').addEventListener('click', resetMemberForm);
 document.getElementById('membersModal').addEventListener('click', e => {
-  if (e.target.id === 'membersModal') closeMembersModal();
+  if (e.target.id === 'membersModal') closeModalEl('membersModal');
 });
 
 document.getElementById('memberColorPicker').addEventListener('click', e => {
@@ -554,11 +728,10 @@ document.getElementById('membersList').addEventListener('click', e => {
         }
       });
       if (state.activeFilter === `member:${m.id}`) state.activeFilter = 'all';
-      saveState(state);
+      if (saveAndNotify()) showToast('已刪除成員');
       renderMembersList();
       resetMemberForm();
       renderAll(state);
-      showToast('已刪除成員');
     }
   }
 });
@@ -575,16 +748,15 @@ document.getElementById('memberForm').addEventListener('submit', e => {
       m.name = name;
       m.color = selectedMemberColor;
     }
-    showToast('已更新成員');
+    if (saveAndNotify()) showToast('已更新成員');
   } else {
     state.members.push({
       id: 'm_' + Date.now(),
       name,
       color: selectedMemberColor
     });
-    showToast('已新增成員');
+    if (saveAndNotify()) showToast('已新增成員');
   }
-  saveState(state);
   renderMembersList();
   resetMemberForm();
   renderAll(state);
@@ -613,32 +785,30 @@ document.getElementById('btnClearChecks').addEventListener('click', () => {
       i.checked = false;
       i.checks = {};
     });
-    saveState(state);
+    if (saveAndNotify()) showToast('已清空所有勾選狀態');
     renderAll(state);
-    showToast('已清空所有勾選狀態');
   }
 });
 
-document.getElementById('btnCopySummary').addEventListener('click', async () => {
-  const text = formatPendingSummary();
+// Copy Preview Modal (#05)
+document.getElementById('btnCopySummary').addEventListener('click', () => {
+  document.getElementById('copyPreviewText').value = formatPendingSummary();
+  openModalEl('copyPreviewModal', '#btnConfirmCopy');
+});
+document.getElementById('btnCloseCopyModal').addEventListener('click', () => closeModalEl('copyPreviewModal'));
+document.getElementById('btnCancelCopyModal').addEventListener('click', () => closeModalEl('copyPreviewModal'));
+document.getElementById('copyPreviewModal').addEventListener('click', e => {
+  if (e.target.id === 'copyPreviewModal') closeModalEl('copyPreviewModal');
+});
+document.getElementById('btnConfirmCopy').addEventListener('click', async () => {
+  const text = document.getElementById('copyPreviewText').value;
   const ok = await copyTextToClipboard(text);
-  showToast(ok ? '已複製未完成清單到剪貼簿' : '複製失敗，請手動重試');
+  closeModalEl('copyPreviewModal');
+  showToast(ok ? '已複製清單到剪貼簿' : '複製失敗，請手動全選複製', { isError: !ok });
 });
 
 document.getElementById('btnExport').addEventListener('click', () => {
-  const payload = {
-    meta: state.meta,
-    categories: state.categories,
-    members: state.members,
-    items: state.items
-  };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `camping-checklist-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadBackupJson('camping-checklist');
   showToast('已匯出 JSON 備份');
 });
 
@@ -646,6 +816,7 @@ document.getElementById('btnImport').addEventListener('click', () => {
   document.getElementById('importFile').click();
 });
 
+// Safe Import with confirm + auto-backup + orphan check (#04)
 document.getElementById('importFile').addEventListener('change', e => {
   const file = e.target.files[0];
   if (!file) return;
@@ -653,19 +824,39 @@ document.getElementById('importFile').addEventListener('change', e => {
   reader.onload = ev => {
     try {
       const parsed = JSON.parse(ev.target.result);
+      let nextMeta = state.meta;
+      let nextCats = state.categories;
+      let nextMembers = state.members;
+      let rawItems = null;
+
       if (Array.isArray(parsed)) {
-        state.items = migrateItems(parsed, state.members);
+        rawItems = parsed;
       } else if (parsed && Array.isArray(parsed.items)) {
-        if (parsed.meta) state.meta = parsed.meta;
-        if (Array.isArray(parsed.categories)) state.categories = parsed.categories;
-        if (Array.isArray(parsed.members) && parsed.members.length > 0) state.members = parsed.members;
-        state.items = migrateItems(parsed.items, state.members);
+        if (parsed.meta) nextMeta = parsed.meta;
+        if (Array.isArray(parsed.categories)) nextCats = parsed.categories;
+        if (Array.isArray(parsed.members) && parsed.members.length > 0) nextMembers = parsed.members;
+        rawItems = parsed.items;
       } else {
         throw new Error('Invalid');
       }
-      saveState(state);
+
+      const catCount = nextCats.length;
+      const itemCount = rawItems.length;
+      if (!confirm(`即將匯入 ${catCount} 個分類、${itemCount} 項裝備，並覆蓋目前清單。\n確認後會先自動為你下載一份目前資料的備份。確定要繼續嗎？`)) {
+        return;
+      }
+
+      downloadBackupJson('camping-checklist-auto-backup');
+
+      state.meta = nextMeta;
+      state.categories = nextCats;
+      state.members = nextMembers;
+      state.items = migrateItems(rawItems, state.members);
+      const orphanCount = ensureValidCategories(state.categories, state.items);
+
+      saveAndNotify();
       renderAll(state);
-      showToast('已成功匯入清單');
+      showToast(orphanCount > 0 ? `已匯入（${orphanCount} 項已歸入「未分類」）` : '已成功匯入清單');
     } catch {
       alert('匯入失敗：請選擇有效的 JSON 備份檔案。');
     }
@@ -683,10 +874,9 @@ document.getElementById('btnReset').addEventListener('click', () => {
     state.collapsedCategories = {};
     state.activeFilter = 'all';
     state.activeCategoryFilter = 'all';
-    saveState(state);
+    if (saveAndNotify()) showToast('已重設為預設清單');
     saveCollapsed(state.collapsedCategories);
     renderAll(state);
-    showToast('已重設為預設清單');
   }
 });
 
@@ -696,17 +886,6 @@ document.addEventListener('click', e => {
   }
   if (!e.target.closest('.settings-wrap')) {
     closeSettingsMenu();
-  }
-});
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    closeItemModal();
-    closeCategoryModal();
-    closeTitleModal();
-    closeMembersModal();
-    closeSettingsMenu();
-    document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
   }
 });
 

@@ -16,6 +16,11 @@ export function isItemDone(item, members) {
   return Boolean(item.checked);
 }
 
+export function sortCompletedToBottom(state) {
+  const { items, members } = state;
+  items.sort((a, b) => Number(isItemDone(a, members)) - Number(isItemDone(b, members)));
+}
+
 export function renderMeta(meta) {
   document.getElementById('appTitle').textContent = meta.title || DEFAULT_META.title;
   document.getElementById('appSubtitle').textContent = meta.subtitle || '';
@@ -40,9 +45,12 @@ export function renderCategoryDropdowns(state) {
 }
 
 export function renderProgress(state) {
-  const { items, members } = state;
-  const total = items.length;
-  const done = items.filter(i => isItemDone(i, members)).length;
+  const { items, members, categories } = state;
+  const validCatIds = new Set(categories.map(c => c.id));
+  const visibleItems = items.filter(i => validCatIds.has(i.category));
+
+  const total = visibleItems.length;
+  const done = visibleItems.filter(i => isItemDone(i, members)).length;
   const pct = total ? Math.round((done / total) * 100) : 0;
 
   document.getElementById('progressText').textContent = `${done} / ${total} 已準備`;
@@ -50,15 +58,21 @@ export function renderProgress(state) {
   document.getElementById('progressFill').style.width = `${pct}%`;
 
   const memberStatsHtml = members.map(m => {
-    const mItems = items.filter(i => i.ownerType === 'all' || (i.ownerType === 'member' && i.ownerId === m.id));
-    const mDone = mItems.filter(i => i.ownerType === 'all' ? Boolean(i.checks && i.checks[m.id]) : Boolean(i.checked)).length;
-    return `<span class="stat-pill mono-num" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">${escapeHtml(m.name)} ${mDone}/${mItems.length}</span>`;
+    const mAssigned = visibleItems.filter(i => i.ownerType === 'member' && i.ownerId === m.id);
+    const mDone = mAssigned.filter(i => Boolean(i.checked)).length;
+    return `<span class="stat-pill mono-num" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">${escapeHtml(m.name)} 負責 ${mDone}/${mAssigned.length}</span>`;
   }).join('');
 
-  const buyRemaining = items.filter(i => i.buyDay && !isItemDone(i, members)).length;
+  const allItems = visibleItems.filter(i => i.ownerType === 'all');
+  const allDone = allItems.filter(i => isItemDone(i, members)).length;
+  const sharedItems = visibleItems.filter(i => i.ownerType === 'shared');
+  const sharedDone = sharedItems.filter(i => Boolean(i.checked)).length;
+  const buyRemaining = visibleItems.filter(i => i.buyDay && !isItemDone(i, members)).length;
 
   document.getElementById('camperStats').innerHTML = `
     ${memberStatsHtml}
+    <span class="stat-pill pill-both mono-num">每人必帶 ${allDone}/${allItems.length}</span>
+    <span class="stat-pill pill-shared mono-num">待填 ${sharedDone}/${sharedItems.length}</span>
     ${buyRemaining > 0
       ? `<span class="stat-pill stat-buy mono-num">${UI_ICONS.cart} 當日買尚欠 ${buyRemaining} 項</span>`
       : `<span class="stat-pill stat-po mono-num">${UI_ICONS.cart} 當日買已齊</span>`}
@@ -122,7 +136,10 @@ export function matchesFilter(item, state) {
 }
 
 function ownerBadgeHtml(item, members) {
-  if (item.ownerType === 'all') return `<span class="pill pill-both">每人必帶</span>`;
+  if (item.ownerType === 'all') {
+    const count = members.filter(m => Boolean(item.checks && item.checks[m.id])).length;
+    return `<span class="pill pill-both mono-num">每人必帶 ${count}/${members.length} 人</span>`;
+  }
   if (item.ownerType === 'member') {
     const m = members.find(x => x.id === item.ownerId);
     if (m) {
@@ -130,6 +147,113 @@ function ownerBadgeHtml(item, members) {
     }
   }
   return `<span class="pill pill-shared">待填</span>`;
+}
+
+function renderItemInnerHtml(item, members) {
+  const done = isItemDone(item, members);
+  const buyBadge = item.buyDay ? `<span class="pill pill-buy">${UI_ICONS.cart} 當日買</span>` : '';
+
+  if (item.ownerType === 'all') {
+    const memberBtnsHtml = members.map(m => {
+      const isChecked = Boolean(item.checks && item.checks[m.id]);
+      const activeStyle = isChecked
+        ? `style="--m-bg:var(--m-${m.color}-bg);--m-text:var(--m-${m.color}-text);--m-dot:var(--m-${m.color}-dot);"`
+        : '';
+      return `
+        <button class="member-toggle ${isChecked ? 'checked-member' : ''}" ${activeStyle} data-action="toggle-member" data-id="${item.id}" data-member-id="${escapeHtml(m.id)}" aria-pressed="${isChecked}">
+          ${isChecked ? UI_ICONS.check : UI_ICONS.circle} ${escapeHtml(m.name)}
+        </button>
+      `;
+    }).join('');
+
+    return `
+      <div class="both-icon-slot" title="每人必帶">${UI_ICONS.users}</div>
+      <div class="item-content">
+        <div class="item-name">${escapeHtml(item.name)}</div>
+        ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
+        <div class="badges-row">
+          ${ownerBadgeHtml(item, members)}
+          ${buyBadge}
+        </div>
+        <div class="dual-checks">${memberBtnsHtml}</div>
+      </div>
+      <div class="row-actions">
+        <button class="row-action-btn" data-action="edit" data-id="${item.id}" aria-label="編輯">${UI_ICONS.edit}</button>
+      </div>
+    `;
+  }
+
+  return `
+    <button class="check-hit" data-action="toggle" data-id="${item.id}" aria-label="標記完成" aria-pressed="${done}">
+      <span class="checkbox-box">${done ? UI_ICONS.check : ''}</span>
+    </button>
+    <div class="item-content">
+      <div class="item-name">${escapeHtml(item.name)}</div>
+      ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
+      <div class="badges-row">
+        ${ownerBadgeHtml(item, members)}
+        ${buyBadge}
+      </div>
+    </div>
+    <div class="row-actions">
+      <button class="row-action-btn" data-action="edit" data-id="${item.id}" aria-label="編輯">${UI_ICONS.edit}</button>
+    </div>
+  `;
+}
+
+export function updateItemRowInPlace(item, state, focusedMemberId = null) {
+  const { items, members } = state;
+  const row = document.querySelector(`.item-row[data-id="${CSS.escape(item.id)}"]`);
+  if (!row) return;
+
+  const done = isItemDone(item, members);
+  row.classList.toggle('done', done);
+
+  if (item.ownerType === 'all') {
+    const badgeEl = row.querySelector('.pill-both');
+    if (badgeEl) {
+      const count = members.filter(m => Boolean(item.checks && item.checks[m.id])).length;
+      badgeEl.textContent = `每人必帶 ${count}/${members.length} 人`;
+    }
+    if (focusedMemberId) {
+      const m = members.find(x => x.id === focusedMemberId);
+      const btn = row.querySelector(`.member-toggle[data-member-id="${CSS.escape(focusedMemberId)}"]`);
+      if (btn && m) {
+        const isChecked = Boolean(item.checks && item.checks[m.id]);
+        btn.classList.toggle('checked-member', isChecked);
+        btn.setAttribute('aria-pressed', String(isChecked));
+        if (isChecked) {
+          btn.style.setProperty('--m-bg', `var(--m-${m.color}-bg)`);
+          btn.style.setProperty('--m-text', `var(--m-${m.color}-text)`);
+          btn.style.setProperty('--m-dot', `var(--m-${m.color}-dot)`);
+        } else {
+          btn.style.removeProperty('--m-bg');
+          btn.style.removeProperty('--m-text');
+          btn.style.removeProperty('--m-dot');
+        }
+        btn.innerHTML = `${isChecked ? UI_ICONS.check : UI_ICONS.circle} ${escapeHtml(m.name)}`;
+      }
+    }
+  } else {
+    const checkBtn = row.querySelector('.check-hit');
+    if (checkBtn) {
+      checkBtn.setAttribute('aria-pressed', String(done));
+      const box = checkBtn.querySelector('.checkbox-box');
+      if (box) box.innerHTML = done ? UI_ICONS.check : '';
+    }
+  }
+
+  // Update category badge in place
+  const catCard = row.closest('.category-card');
+  if (catCard) {
+    const allCatItems = items.filter(i => i.category === item.category);
+    const catDone = allCatItems.filter(i => isItemDone(i, members)).length;
+    const badge = catCard.querySelector('.category-badge');
+    if (badge) {
+      badge.textContent = `${catDone}/${allCatItems.length}`;
+      badge.classList.toggle('complete', allCatItems.length > 0 && catDone === allCatItems.length);
+    }
+  }
 }
 
 export function updateToggleAllLabel(state) {
@@ -140,6 +264,33 @@ export function updateToggleAllLabel(state) {
 export function renderCategories(state) {
   const { categories, items, members, activeCategoryFilter, searchQuery, activeFilter, collapsedCategories } = state;
   const container = document.getElementById('categoriesList');
+
+  if (categories.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">${UI_ICONS.inbox}</div>
+        <div>尚未建立任何分類</div>
+        <div style="margin-top:4px;">先建立第一個分類，就可以開始整理露營裝備</div>
+        <button type="button" class="empty-cta" data-action="empty-add-cat">${UI_ICONS.plus} 建立第一個分類</button>
+      </div>
+    `;
+    updateToggleAllLabel(state);
+    return;
+  }
+
+  if (items.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">${UI_ICONS.inbox}</div>
+        <div>清單暫時未有裝備</div>
+        <div style="margin-top:4px;">按下面按鈕新增第一項露營裝備</div>
+        <button type="button" class="empty-cta" data-action="empty-add-item">${UI_ICONS.plus} 新增第一項裝備</button>
+      </div>
+    `;
+    updateToggleAllLabel(state);
+    return;
+  }
+
   const visibleCats = activeCategoryFilter === 'all'
     ? categories
     : categories.filter(c => c.id === activeCategoryFilter);
@@ -148,9 +299,7 @@ export function renderCategories(state) {
 
   const cardsHtml = visibleCats.map(cat => {
     const allCatItems = items.filter(i => i.category === cat.id);
-    const catItems = allCatItems
-      .filter(i => matchesFilter(i, state))
-      .sort((a, b) => Number(isItemDone(a, members)) - Number(isItemDone(b, members)));
+    const catItems = allCatItems.filter(i => matchesFilter(i, state));
 
     if (isFiltering && catItems.length === 0) return '';
 
@@ -164,58 +313,7 @@ export function renderCategories(state) {
         </div>`
       : catItems.map(item => {
           const done = isItemDone(item, members);
-          const buyBadge = item.buyDay ? `<span class="pill pill-buy">${UI_ICONS.cart} 當日買</span>` : '';
-
-          if (item.ownerType === 'all') {
-            const memberBtnsHtml = members.map(m => {
-              const isChecked = Boolean(item.checks && item.checks[m.id]);
-              const activeStyle = isChecked
-                ? `style="--m-bg:var(--m-${m.color}-bg);--m-text:var(--m-${m.color}-text);--m-dot:var(--m-${m.color}-dot);"`
-                : '';
-              return `
-                <button class="member-toggle ${isChecked ? 'checked-member' : ''}" ${activeStyle} data-action="toggle-member" data-id="${item.id}" data-member-id="${escapeHtml(m.id)}" aria-pressed="${isChecked}">
-                  ${isChecked ? UI_ICONS.check : UI_ICONS.circle} ${escapeHtml(m.name)}
-                </button>
-              `;
-            }).join('');
-
-            return `
-              <div class="item-row ${done ? 'done' : ''}" data-id="${item.id}">
-                <div class="both-icon-slot" title="每人必帶">${UI_ICONS.users}</div>
-                <div class="item-content">
-                  <div class="item-name">${escapeHtml(item.name)}</div>
-                  ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
-                  <div class="badges-row">
-                    ${ownerBadgeHtml(item, members)}
-                    ${buyBadge}
-                  </div>
-                  <div class="dual-checks">${memberBtnsHtml}</div>
-                </div>
-                <div class="row-actions">
-                  <button class="row-action-btn" data-action="edit" data-id="${item.id}" aria-label="編輯">${UI_ICONS.edit}</button>
-                </div>
-              </div>
-            `;
-          }
-
-          return `
-            <div class="item-row ${done ? 'done' : ''}" data-id="${item.id}">
-              <button class="check-hit" data-action="toggle" data-id="${item.id}" aria-label="標記完成">
-                <span class="checkbox-box">${done ? UI_ICONS.check : ''}</span>
-              </button>
-              <div class="item-content">
-                <div class="item-name">${escapeHtml(item.name)}</div>
-                ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
-                <div class="badges-row">
-                  ${ownerBadgeHtml(item, members)}
-                  ${buyBadge}
-                </div>
-              </div>
-              <div class="row-actions">
-                <button class="row-action-btn" data-action="edit" data-id="${item.id}" aria-label="編輯">${UI_ICONS.edit}</button>
-              </div>
-            </div>
-          `;
+          return `<div class="item-row ${done ? 'done' : ''}" data-id="${item.id}">${renderItemInnerHtml(item, members)}</div>`;
         }).join('');
 
     return `
@@ -248,7 +346,8 @@ export function renderCategories(state) {
       <div class="empty-state">
         <div class="empty-state-icon">${UI_ICONS.inbox}</div>
         <div>搵唔到符合條件嘅裝備</div>
-        <div style="margin-top:4px;">試下切換篩選條件，或者按右下角新增裝備</div>
+        <div style="margin-top:4px;">目前搜尋或篩選條件下沒有項目</div>
+        <button type="button" class="empty-cta" data-action="clear-filters">清除篩選條件</button>
       </div>
     `;
   } else {

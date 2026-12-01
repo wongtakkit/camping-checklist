@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B4332" />
   <title>Camping Checklist</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel='stylesheet' href='./css/styles.css' />
 </head>
 <body>
@@ -30,8 +29,9 @@
           </div>
         </button>
         <div class="header-actions">
-          <button class="icon-btn" id="btnCopySummary" title="複製未完成 / 當日買清單 (WhatsApp)" aria-label="複製未完成清單">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <button class="btn-copy-label" id="btnCopySummary" title="複製當前未完成清單">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>複製清單</span>
           </button>
           <div class="settings-wrap">
             <button class="icon-btn" id="btnSettingsMenu" title="設定與管理" aria-label="設定與管理" aria-haspopup="true" aria-expanded="false">
@@ -80,6 +80,7 @@
         <div class="progress-fill" id="progressFill" style="width: 0%"></div>
       </div>
       <div class="camper-stats" id="camperStats"></div>
+      <p class="progress-hint">「每人必帶」需全部成員勾選先計入完成</p>
     </section>
 
     <section class="controls-section">
@@ -99,7 +100,11 @@
       <div class="filter-row" id="filterRow"></div>
     </section>
 
-    <div class="toolbar-sub" style="justify-content:flex-end;">
+    <div class="toolbar-sub">
+      <button class="text-btn text-btn-outline" id="btnSortDone" title="將已完成項目整理到底部">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/><path d="m3 17 3 3 3-3"/><path d="M6 18V4"/></svg>
+        整理已完成
+      </button>
       <button class="text-btn" id="btnToggleAll">全部收合</button>
     </div>
 
@@ -111,7 +116,7 @@
   </button>
 
   <!-- Item Modal -->
-  <div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+  <div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle" inert>
     <div class="modal-sheet">
       <div class="modal-header">
         <h2 class="modal-title" id="itemModalTitle">新增裝備</h2>
@@ -160,7 +165,7 @@
   </div>
 
   <!-- Category Modal -->
-  <div class="modal-backdrop" id="categoryModal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+  <div class="modal-backdrop" id="categoryModal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle" inert>
     <div class="modal-sheet">
       <div class="modal-header">
         <h2 class="modal-title" id="catModalTitle">新增分類</h2>
@@ -187,7 +192,7 @@
   </div>
 
   <!-- Title Modal -->
-  <div class="modal-backdrop" id="titleModal" role="dialog" aria-modal="true" aria-labelledby="titleModalHeading">
+  <div class="modal-backdrop" id="titleModal" role="dialog" aria-modal="true" aria-labelledby="titleModalHeading" inert>
     <div class="modal-sheet">
       <div class="modal-header">
         <h2 class="modal-title" id="titleModalHeading">編輯清單標題</h2>
@@ -213,7 +218,7 @@
   </div>
 
   <!-- Members Modal -->
-  <div class="modal-backdrop" id="membersModal" role="dialog" aria-modal="true" aria-labelledby="membersModalHeading">
+  <div class="modal-backdrop" id="membersModal" role="dialog" aria-modal="true" aria-labelledby="membersModalHeading" inert>
     <div class="modal-sheet">
       <div class="modal-header">
         <h2 class="modal-title" id="membersModalHeading">管理露營成員</h2>
@@ -240,7 +245,30 @@
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- Copy Preview Modal -->
+  <div class="modal-backdrop" id="copyPreviewModal" role="dialog" aria-modal="true" aria-labelledby="copyModalHeading" inert>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="copyModalHeading">預覽複製清單</h2>
+        <button class="icon-btn" id="btnCloseCopyModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="copyPreviewText">已跟隨目前篩選整理好內容（可直接微調）：</label>
+        <textarea class="copy-preview-area" id="copyPreviewText"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btnCancelCopyModal">關閉</button>
+        <button type="button" class="btn-primary" id="btnConfirmCopy">複製到剪貼簿</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastMsg"></span>
+    <button type="button" class="toast-action" id="toastAction" style="display:none;"></button>
+  </div>
 
   <script type='module' src='./js/app.js'></script>
 </body>
