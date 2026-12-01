@@ -69,6 +69,12 @@
           <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
         </div>
       </div>
+      <div class="mini-progress" id="miniProgress" aria-hidden="true">
+        <div class="mini-progress-track">
+          <div class="mini-progress-fill" id="miniProgressFill" style="width: 0%"></div>
+        </div>
+        <span class="mini-progress-text mono-num" id="miniProgressText">0 / 50 · 0%</span>
+      </div>
     </header>
 
     <section class="progress-card" aria-label="準備進度">
@@ -100,15 +106,28 @@
       <div class="filter-row" id="filterRow"></div>
     </section>
 
-    <div class="toolbar-sub">
-      <button class="text-btn text-btn-outline" id="btnSortDone" title="將已完成項目整理到底部">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/><path d="m3 17 3 3 3-3"/><path d="M6 18V4"/></svg>
-        整理已完成
-      </button>
+    <div class="toolbar-sub" style="flex-wrap:wrap; gap:8px;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button class="text-btn text-btn-outline" id="btnAddCategoryInline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          分類
+        </button>
+        <button class="text-btn text-btn-outline" id="btnToggleHideDone" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          隱藏已完成
+        </button>
+        <button class="text-btn text-btn-outline" id="btnSortDone" title="將已完成項目整理到底部">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/><path d="m3 17 3 3 3-3"/><path d="M6 18V4"/></svg>
+          整理已完成
+        </button>
+      </div>
       <button class="text-btn" id="btnToggleAll">全部收合</button>
     </div>
 
-    <main class="categories-list" id="categoriesList"></main>
+    <div class="desktop-layout">
+      <aside class="desktop-toc" id="desktopToc" aria-label="分類目錄"></aside>
+      <main class="categories-list" id="categoriesList"></main>
+    </div>
   </div>
 
   <button class="fab" id="btnAdd" aria-label="新增裝備" title="新增裝備">
@@ -134,9 +153,15 @@
           <label class="form-label" for="inputCategory">分類</label>
           <select class="form-control" id="inputCategory"></select>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="inputNote">數量 / 備註</label>
-          <input class="form-control" id="inputNote" placeholder="例如：2罐、菇、娃娃菜" />
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label class="form-label" for="inputQty">數量</label>
+            <input class="form-control mono-num" id="inputQty" type="number" min="1" step="1" value="1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputNote">備註</label>
+            <input class="form-control" id="inputNote" placeholder="例如：菇、娃娃菜、230g" />
+          </div>
         </div>
         <div class="form-group">
           <span class="form-label">負責人 / 帶法</span>
@@ -153,9 +178,9 @@
         </div>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" id="btnCancelItemModal">取消</button>
-          <button type="button" class="btn-outline-primary" id="btnSaveAndNext" style="display:none;">儲存並新增下一個</button>
           <button type="submit" class="btn-primary">儲存</button>
         </div>
+        <button type="button" class="btn-save-next-link" id="btnSaveAndNext" style="display:none;">儲存並新增下一個</button>
         <button type="button" class="btn-danger-ghost" id="btnDeleteInModal" style="display:none;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           刪除此裝備
@@ -227,6 +252,18 @@
         </button>
       </div>
       <div id="membersList"></div>
+      <div class="transfer-box" id="memberTransferBox" style="display:none;">
+        <input type="hidden" id="deleteMemberId" />
+        <p id="deleteMemberMsg" style="margin:0 0 10px; font-size:13px; font-weight:600; color:#9A3412;"></p>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label" for="transferTargetSelect">其負責的裝備處理方式：</label>
+          <select class="form-control" id="transferTargetSelect"></select>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-secondary" id="btnCancelTransfer" style="height:40px;">取消</button>
+          <button type="button" class="btn-primary" id="btnConfirmTransfer" style="height:40px; background:#BE123C;">確認刪除並轉移</button>
+        </div>
+      </div>
       <form id="memberForm" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-frost);">
         <input type="hidden" id="editMemberId" />
         <div class="form-group">

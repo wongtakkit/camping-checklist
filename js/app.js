@@ -12,6 +12,7 @@ import {
   MEMBERS_KEY,
   META_KEY,
   COLLAPSE_KEY,
+  HIDE_DONE_KEY,
   loadJSON,
   saveState,
   saveCollapsed,
@@ -46,6 +47,8 @@ const state = {
   collapsedCategories: loadJSON(COLLAPSE_KEY, {}),
   activeFilter: 'all',
   activeCategoryFilter: 'all',
+  activeMemberId: null,
+  hideCompleted: Boolean(loadJSON(HIDE_DONE_KEY, false)),
   searchQuery: ''
 };
 
@@ -212,6 +215,7 @@ function openItemModal(item = null, presetCategoryId = null) {
   document.getElementById('inputCategory').value = item
     ? item.category
     : (presetCategoryId || (state.activeCategoryFilter !== 'all' ? state.activeCategoryFilter : state.categories[0].id));
+  document.getElementById('inputQty').value = item && item.qty ? item.qty : 1;
   document.getElementById('inputNote').value = item ? (item.note || '') : '';
   document.getElementById('inputBuyDay').checked = item ? Boolean(item.buyDay) : false;
 
@@ -228,11 +232,22 @@ function openItemModal(item = null, presetCategoryId = null) {
 function resetAllFilters() {
   state.activeFilter = 'all';
   state.activeCategoryFilter = 'all';
+  state.activeMemberId = null;
+  state.hideCompleted = false;
+  localStorage.setItem(HIDE_DONE_KEY, 'false');
+  syncHideDoneButton();
   state.searchQuery = '';
   const searchInput = document.getElementById('searchInput');
   searchInput.value = '';
   document.getElementById('searchClear').classList.remove('visible');
   renderAll(state);
+}
+
+function syncHideDoneButton() {
+  const btn = document.getElementById('btnToggleHideDone');
+  if (!btn) return;
+  btn.classList.toggle('active-toggle', state.hideCompleted);
+  btn.setAttribute('aria-pressed', String(state.hideCompleted));
 }
 
 function saveItemFromModal(keepOpen = false) {
@@ -243,6 +258,8 @@ function saveItemFromModal(keepOpen = false) {
     return;
   }
   const category = document.getElementById('inputCategory').value;
+  const qtyRaw = parseInt(document.getElementById('inputQty').value, 10);
+  const qty = Number.isFinite(qtyRaw) && qtyRaw >= 1 ? qtyRaw : 1;
   const note = document.getElementById('inputNote').value.trim();
   const buyDay = document.getElementById('inputBuyDay').checked;
 
@@ -253,6 +270,7 @@ function saveItemFromModal(keepOpen = false) {
     if (item) {
       item.name = name;
       item.category = category;
+      item.qty = qty;
       item.note = note;
       item.ownerType = selectedOwnerTypeInModal;
       item.ownerId = selectedOwnerTypeInModal === 'member' ? selectedOwnerIdInModal : '';
@@ -266,6 +284,7 @@ function saveItemFromModal(keepOpen = false) {
       id: 'i_' + Date.now(),
       category,
       name,
+      qty,
       note,
       ownerType: selectedOwnerTypeInModal,
       ownerId: selectedOwnerTypeInModal === 'member' ? selectedOwnerIdInModal : '',
@@ -297,6 +316,7 @@ function saveItemFromModal(keepOpen = false) {
 
   if (keepOpen && !id) {
     document.getElementById('inputName').value = '';
+    document.getElementById('inputQty').value = '1';
     document.getElementById('inputNote').value = '';
     document.getElementById('inputBuyDay').checked = false;
     document.getElementById('inputName').focus();
@@ -393,8 +413,9 @@ function formatPendingSummary() {
   if (buyDayPending.length > 0) {
     lines.push('', '【當日買】');
     buyDayPending.forEach(i => {
+      const qtyStr = i.qty && i.qty > 1 ? ` ×${i.qty}` : '';
       const noteStr = i.note ? ` (${i.note})` : '';
-      lines.push(`- ${i.name}${noteStr}`);
+      lines.push(`- ${i.name}${qtyStr}${noteStr}`);
     });
   }
 
@@ -403,6 +424,7 @@ function formatPendingSummary() {
     if (catPending.length === 0) return;
     lines.push('', `【${cat.name}】`);
     catPending.forEach(i => {
+      const qtyStr = i.qty && i.qty > 1 ? ` ×${i.qty}` : '';
       const noteStr = i.note ? ` (${i.note})` : '';
       const buyTag = i.buyDay ? ' [當日買]' : '';
       let ownerTag = '';
@@ -415,7 +437,7 @@ function formatPendingSummary() {
       } else {
         ownerTag = ' [待填]';
       }
-      lines.push(`- ${i.name}${noteStr}${ownerTag}${buyTag}`);
+      lines.push(`- ${i.name}${qtyStr}${noteStr}${ownerTag}${buyTag}`);
     });
   });
 
@@ -510,6 +532,31 @@ document.getElementById('btnSortDone').addEventListener('click', () => {
   saveAndNotify();
   renderCategories(state);
   showToast('已完成項目已整理到底部');
+});
+
+document.getElementById('btnAddCategoryInline').addEventListener('click', () => openCategoryModal(null));
+
+document.getElementById('btnToggleHideDone').addEventListener('click', () => {
+  state.hideCompleted = !state.hideCompleted;
+  try {
+    localStorage.setItem(HIDE_DONE_KEY, JSON.stringify(state.hideCompleted));
+  } catch (e) {}
+  syncHideDoneButton();
+  renderCategories(state);
+});
+
+document.getElementById('camperStats').addEventListener('click', e => {
+  const inlineManage = e.target.closest('#btnManageMembersInline');
+  if (inlineManage) {
+    openMembersModal();
+    return;
+  }
+  const memberBtn = e.target.closest('[data-action="toggle-member-view"]');
+  if (memberBtn) {
+    const mId = memberBtn.dataset.memberId;
+    state.activeMemberId = state.activeMemberId === mId ? null : mId;
+    renderAll(state);
+  }
 });
 
 document.getElementById('btnToggleAll').addEventListener('click', () => {
@@ -716,24 +763,56 @@ document.getElementById('membersList').addEventListener('click', e => {
       return;
     }
     const assignedCount = state.items.filter(i => i.ownerType === 'member' && i.ownerId === m.id).length;
-    const msg = assignedCount > 0
-      ? `確定要刪除成員「${m.name}」嗎？其單獨負責的 ${assignedCount} 項裝備將自動轉為「待填」。`
-      : `確定要刪除成員「${m.name}」嗎？`;
-    if (confirm(msg)) {
+    if (assignedCount > 0) {
+      const box = document.getElementById('memberTransferBox');
+      document.getElementById('deleteMemberId').value = m.id;
+      document.getElementById('deleteMemberMsg').textContent = `「${m.name}」目前單獨負責 ${assignedCount} 項裝備，請選擇刪除後的處理方式：`;
+      const others = state.members.filter(x => x.id !== m.id);
+      document.getElementById('transferTargetSelect').innerHTML = [
+        `<option value="shared">全部轉為「待填」</option>`,
+        ...others.map(o => `<option value="${escapeHtml(o.id)}">轉移給：${escapeHtml(o.name)}</option>`)
+      ].join('');
+      box.style.display = 'block';
+      return;
+    }
+    if (confirm(`確定要刪除成員「${m.name}」嗎？`)) {
       state.members = state.members.filter(x => x.id !== m.id);
-      state.items.forEach(i => {
-        if (i.ownerType === 'member' && i.ownerId === m.id) {
-          i.ownerType = 'shared';
-          i.ownerId = '';
-        }
-      });
-      if (state.activeFilter === `member:${m.id}`) state.activeFilter = 'all';
+      if (state.activeMemberId === m.id) state.activeMemberId = null;
       if (saveAndNotify()) showToast('已刪除成員');
       renderMembersList();
       resetMemberForm();
       renderAll(state);
     }
   }
+});
+
+document.getElementById('btnCancelTransfer').addEventListener('click', () => {
+  document.getElementById('memberTransferBox').style.display = 'none';
+});
+
+document.getElementById('btnConfirmTransfer').addEventListener('click', () => {
+  const mId = document.getElementById('deleteMemberId').value;
+  const target = document.getElementById('transferTargetSelect').value;
+  if (!mId) return;
+
+  state.members = state.members.filter(x => x.id !== mId);
+  state.items.forEach(i => {
+    if (i.ownerType === 'member' && i.ownerId === mId) {
+      if (target === 'shared') {
+        i.ownerType = 'shared';
+        i.ownerId = '';
+      } else {
+        i.ownerType = 'member';
+        i.ownerId = target;
+      }
+    }
+  });
+  if (state.activeMemberId === mId) state.activeMemberId = null;
+  document.getElementById('memberTransferBox').style.display = 'none';
+  if (saveAndNotify()) showToast('已刪除成員並完成裝備轉移');
+  renderMembersList();
+  resetMemberForm();
+  renderAll(state);
 });
 
 document.getElementById('memberForm').addEventListener('submit', e => {
@@ -889,4 +968,17 @@ document.addEventListener('click', e => {
   }
 });
 
+// Sticky Mini Progress Bar via IntersectionObserver (#12)
+const progressCardEl = document.querySelector('.progress-card');
+const miniProgressEl = document.getElementById('miniProgress');
+if ('IntersectionObserver' in window && progressCardEl && miniProgressEl) {
+  const observer = new IntersectionObserver(entries => {
+    const isVisible = entries[0].isIntersecting;
+    miniProgressEl.classList.toggle('visible', !isVisible);
+    miniProgressEl.setAttribute('aria-hidden', String(isVisible));
+  }, { threshold: 0 });
+  observer.observe(progressCardEl);
+}
+
+syncHideDoneButton();
 renderAll(state);

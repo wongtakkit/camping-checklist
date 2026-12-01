@@ -3,6 +3,7 @@ export const CATEGORIES_KEY = 'camping_checklist_categories_v1';
 export const MEMBERS_KEY = 'camping_checklist_members_v1';
 export const META_KEY = 'camping_checklist_meta_v1';
 export const COLLAPSE_KEY = 'camping_checklist_collapsed_v1';
+export const HIDE_DONE_KEY = 'camping_checklist_hide_done_v1';
 
 export function loadJSON(key, fallback) {
   try {
@@ -36,9 +37,11 @@ export function saveCollapsed(collapsedCategories) {
 export function migrateItems(rawList, members) {
   if (!Array.isArray(rawList)) return [];
   return rawList.map(item => {
+    const qty = item.qty && Number(item.qty) >= 1 ? Math.floor(Number(item.qty)) : 1;
     if (item.ownerType) {
       return {
         ...item,
+        qty,
         checks: item.checks && typeof item.checks === 'object' ? item.checks : {}
       };
     }
@@ -48,6 +51,7 @@ export function migrateItems(rawList, members) {
         id: item.id,
         category: item.category,
         name: item.name,
+        qty,
         note: item.note || '',
         ownerType: 'all',
         ownerId: '',
@@ -65,6 +69,7 @@ export function migrateItems(rawList, members) {
         id: item.id,
         category: item.category,
         name: item.name,
+        qty,
         note: item.note || '',
         ownerType: matched ? 'member' : 'shared',
         ownerId: matched ? matched.id : '',
@@ -77,6 +82,7 @@ export function migrateItems(rawList, members) {
       id: item.id,
       category: item.category,
       name: item.name,
+      qty,
       note: item.note || '',
       ownerType: 'shared',
       ownerId: '',

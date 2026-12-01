@@ -45,7 +45,7 @@ export function renderCategoryDropdowns(state) {
 }
 
 export function renderProgress(state) {
-  const { items, members, categories } = state;
+  const { items, members, categories, activeMemberId } = state;
   const validCatIds = new Set(categories.map(c => c.id));
   const visibleItems = items.filter(i => validCatIds.has(i.category));
 
@@ -57,10 +57,16 @@ export function renderProgress(state) {
   document.getElementById('progressPct').textContent = `${pct}%`;
   document.getElementById('progressFill').style.width = `${pct}%`;
 
+  const miniFill = document.getElementById('miniProgressFill');
+  const miniText = document.getElementById('miniProgressText');
+  if (miniFill) miniFill.style.width = `${pct}%`;
+  if (miniText) miniText.textContent = `${done} / ${total} · ${pct}%`;
+
   const memberStatsHtml = members.map(m => {
     const mAssigned = visibleItems.filter(i => i.ownerType === 'member' && i.ownerId === m.id);
     const mDone = mAssigned.filter(i => Boolean(i.checked)).length;
-    return `<span class="stat-pill mono-num" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">${escapeHtml(m.name)} 負責 ${mDone}/${mAssigned.length}</span>`;
+    const isSel = activeMemberId === m.id;
+    return `<button type="button" class="stat-pill-btn mono-num ${isSel ? 'active' : ''}" data-action="toggle-member-view" data-member-id="${escapeHtml(m.id)}" aria-pressed="${isSel}" title="點擊切換「${escapeHtml(m.name)}」視角" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">${escapeHtml(m.name)} 負責 ${mDone}/${mAssigned.length}</button>`;
   }).join('');
 
   const allItems = visibleItems.filter(i => i.ownerType === 'all');
@@ -79,26 +85,24 @@ export function renderProgress(state) {
     ${total > 0 && done === total
       ? `<span class="stat-pill stat-po">${UI_ICONS.check} 全部裝備已齊備</span>`
       : ''}
+    <button type="button" class="manage-members-link" id="btnManageMembersInline">管理成員</button>
   `;
 }
 
 export function renderFilters(state) {
-  const { items, members, activeCategoryFilter, activeFilter } = state;
-  const basePool = activeCategoryFilter === 'all'
-    ? items
-    : items.filter(i => i.category === activeCategoryFilter);
+  const { items, members, activeCategoryFilter, activeMemberId, activeFilter } = state;
+  const basePool = items.filter(i => {
+    if (activeCategoryFilter !== 'all' && i.category !== activeCategoryFilter) return false;
+    if (activeMemberId && !(i.ownerType === 'all' || (i.ownerType === 'member' && i.ownerId === activeMemberId))) return false;
+    return true;
+  });
 
+  // 4-chip 2-axis filter row (#08)
   const defs = [
     { key: 'all', label: '全部', count: basePool.length },
-    ...members.map(m => ({
-      key: `member:${m.id}`,
-      label: m.name,
-      count: basePool.filter(i => i.ownerType === 'all' || (i.ownerType === 'member' && i.ownerId === m.id)).length
-    })),
-    { key: 'allMembers', label: '每人必帶', count: basePool.filter(i => i.ownerType === 'all').length },
-    { key: 'shared', label: '待填', count: basePool.filter(i => i.ownerType === 'shared').length },
+    { key: 'pending', label: '未完成', count: basePool.filter(i => !isItemDone(i, members)).length },
     { key: 'buyDay', label: '當日買', count: basePool.filter(i => i.buyDay).length },
-    { key: 'pending', label: '未完成', count: basePool.filter(i => !isItemDone(i, members)).length }
+    { key: 'shared', label: '待填', count: basePool.filter(i => i.ownerType === 'shared').length }
   ];
 
   document.getElementById('filterRow').innerHTML = defs.map(f => `
@@ -111,8 +115,14 @@ export function renderFilters(state) {
 }
 
 export function matchesFilter(item, state) {
-  const { activeCategoryFilter, searchQuery, categories, activeFilter, members } = state;
+  const { activeCategoryFilter, activeMemberId, searchQuery, categories, activeFilter, hideCompleted, members } = state;
+  if (hideCompleted && isItemDone(item, members)) {
+    return false;
+  }
   if (activeCategoryFilter !== 'all' && item.category !== activeCategoryFilter) {
+    return false;
+  }
+  if (activeMemberId && !(item.ownerType === 'all' || (item.ownerType === 'member' && item.ownerId === activeMemberId))) {
     return false;
   }
   if (searchQuery) {
@@ -122,12 +132,7 @@ export function matchesFilter(item, state) {
     const hay = `${item.name} ${item.note || ''} ${catName}`.toLowerCase();
     if (!hay.includes(q)) return false;
   }
-  if (activeFilter.startsWith('member:')) {
-    const mId = activeFilter.slice(7);
-    return item.ownerType === 'all' || (item.ownerType === 'member' && item.ownerId === mId);
-  }
   switch (activeFilter) {
-    case 'allMembers': return item.ownerType === 'all';
     case 'shared': return item.ownerType === 'shared';
     case 'buyDay': return item.buyDay;
     case 'pending': return !isItemDone(item, members);
@@ -151,6 +156,7 @@ function ownerBadgeHtml(item, members) {
 
 function renderItemInnerHtml(item, members) {
   const done = isItemDone(item, members);
+  const qtyBadge = item.qty && Number(item.qty) > 1 ? `<span class="qty-badge mono-num">×${Number(item.qty)}</span>` : '';
   const buyBadge = item.buyDay ? `<span class="pill pill-buy">${UI_ICONS.cart} 當日買</span>` : '';
 
   if (item.ownerType === 'all') {
@@ -169,7 +175,7 @@ function renderItemInnerHtml(item, members) {
     return `
       <div class="both-icon-slot" title="每人必帶">${UI_ICONS.users}</div>
       <div class="item-content">
-        <div class="item-name">${escapeHtml(item.name)}</div>
+        <div class="item-name">${escapeHtml(item.name)}${qtyBadge}</div>
         ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
         <div class="badges-row">
           ${ownerBadgeHtml(item, members)}
@@ -188,7 +194,7 @@ function renderItemInnerHtml(item, members) {
       <span class="checkbox-box">${done ? UI_ICONS.check : ''}</span>
     </button>
     <div class="item-content">
-      <div class="item-name">${escapeHtml(item.name)}</div>
+      <div class="item-name">${escapeHtml(item.name)}${qtyBadge}</div>
       ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
       <div class="badges-row">
         ${ownerBadgeHtml(item, members)}
@@ -243,7 +249,6 @@ export function updateItemRowInPlace(item, state, focusedMemberId = null) {
     }
   }
 
-  // Update category badge in place
   const catCard = row.closest('.category-card');
   if (catCard) {
     const allCatItems = items.filter(i => i.category === item.category);
@@ -261,8 +266,30 @@ export function updateToggleAllLabel(state) {
   document.getElementById('btnToggleAll').textContent = anyExpanded ? '全部收合' : '全部展開';
 }
 
+export function renderDesktopToc(visibleCategoriesData) {
+  const toc = document.getElementById('desktopToc');
+  if (!toc) return;
+  if (visibleCategoriesData.length === 0) {
+    toc.innerHTML = `<p class="desktop-toc-title">分類目錄</p><p style="font-size:12px;color:var(--text-muted);margin:8px;">無符合分類</p>`;
+    return;
+  }
+  toc.innerHTML = `
+    <p class="desktop-toc-title">分類目錄</p>
+    <ul class="desktop-toc-list">
+      ${visibleCategoriesData.map(c => `
+        <li>
+          <a class="desktop-toc-link" href="#cat-${escapeHtml(c.id)}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.name)}</span>
+            <span class="desktop-toc-count mono-num">${c.done}/${c.total}</span>
+          </a>
+        </li>
+      `).join('')}
+    </ul>
+  `;
+}
+
 export function renderCategories(state) {
-  const { categories, items, members, activeCategoryFilter, searchQuery, activeFilter, collapsedCategories } = state;
+  const { categories, items, members, activeCategoryFilter, activeMemberId, searchQuery, activeFilter, hideCompleted, collapsedCategories } = state;
   const container = document.getElementById('categoriesList');
 
   if (categories.length === 0) {
@@ -274,6 +301,7 @@ export function renderCategories(state) {
         <button type="button" class="empty-cta" data-action="empty-add-cat">${UI_ICONS.plus} 建立第一個分類</button>
       </div>
     `;
+    renderDesktopToc([]);
     updateToggleAllLabel(state);
     return;
   }
@@ -287,6 +315,7 @@ export function renderCategories(state) {
         <button type="button" class="empty-cta" data-action="empty-add-item">${UI_ICONS.plus} 新增第一項裝備</button>
       </div>
     `;
+    renderDesktopToc([]);
     updateToggleAllLabel(state);
     return;
   }
@@ -295,7 +324,8 @@ export function renderCategories(state) {
     ? categories
     : categories.filter(c => c.id === activeCategoryFilter);
 
-  const isFiltering = Boolean(searchQuery) || activeFilter !== 'all';
+  const isFiltering = Boolean(searchQuery) || activeFilter !== 'all' || Boolean(activeMemberId) || hideCompleted;
+  const tocData = [];
 
   const cardsHtml = visibleCats.map(cat => {
     const allCatItems = items.filter(i => i.category === cat.id);
@@ -304,6 +334,7 @@ export function renderCategories(state) {
     if (isFiltering && catItems.length === 0) return '';
 
     const catDone = allCatItems.filter(i => isItemDone(i, members)).length;
+    tocData.push({ id: cat.id, name: cat.name, done: catDone, total: allCatItems.length });
     const isCollapsed = Boolean(collapsedCategories[cat.id]) && !searchQuery;
 
     const rowsHtml = catItems.length === 0
@@ -317,12 +348,13 @@ export function renderCategories(state) {
         }).join('');
 
     return `
-      <section class="category-card ${isCollapsed ? 'collapsed' : ''}" data-category="${escapeHtml(cat.id)}">
+      <section class="category-card ${isCollapsed ? 'collapsed' : ''}" id="cat-${escapeHtml(cat.id)}" data-category="${escapeHtml(cat.id)}">
         <div class="category-header">
           <button class="category-toggle-area" data-action="accordion" data-cat="${escapeHtml(cat.id)}" aria-expanded="${!isCollapsed}">
             <span class="cat-icon-box">${renderCategorySvg(cat.icon, 18)}</span>
             <span class="category-title">${escapeHtml(cat.name)}</span>
             <span class="category-badge mono-num ${allCatItems.length > 0 && catDone === allCatItems.length ? 'complete' : ''}">${catDone}/${allCatItems.length}</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="category-actions">
             <button class="cat-action-btn add-item" data-action="add-in-cat" data-cat="${escapeHtml(cat.id)}" title="新增到此分類" aria-label="新增到此分類">${UI_ICONS.plus}</button>
@@ -333,13 +365,14 @@ export function renderCategories(state) {
                 <button class="cat-more-item danger" role="menuitem" data-action="delete-cat" data-cat="${escapeHtml(cat.id)}">${UI_ICONS.trash} 刪除分類</button>
               </div>
             </div>
-            <button class="cat-action-btn" data-action="accordion" data-cat="${escapeHtml(cat.id)}" aria-expanded="${!isCollapsed}" aria-label="展開或收合">${UI_ICONS.chevron}</button>
           </div>
         </div>
         <div class="category-items">${rowsHtml}</div>
       </section>
     `;
   }).join('');
+
+  renderDesktopToc(tocData);
 
   if (!cardsHtml.trim()) {
     container.innerHTML = `
