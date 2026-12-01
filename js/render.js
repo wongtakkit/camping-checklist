@@ -169,7 +169,7 @@ function renderItemInnerHtml(item, members) {
         : '';
       return `
         <button class="member-toggle ${isChecked ? 'checked-member' : ''}" ${activeStyle} data-action="toggle-member" data-id="${item.id}" data-member-id="${escapeHtml(m.id)}" aria-pressed="${isChecked}">
-          ${isChecked ? UI_ICONS.check : UI_ICONS.circle} ${escapeHtml(m.name)}
+          ${isChecked ? UI_ICONS.check : UI_ICONS.circle} ${escapeHtml(m.name)} ${isChecked ? '已準備' : '未備'}
         </button>
       `;
     }).join('');
@@ -239,7 +239,7 @@ export function updateItemRowInPlace(item, state, focusedMemberId = null) {
           btn.style.removeProperty('--m-text');
           btn.style.removeProperty('--m-dot');
         }
-        btn.innerHTML = `${isChecked ? UI_ICONS.check : UI_ICONS.circle} ${escapeHtml(m.name)}`;
+        btn.innerHTML = `${isChecked ? UI_ICONS.check : UI_ICONS.circle} ${escapeHtml(m.name)} ${isChecked ? '已準備' : '未備'}`;
       }
     }
   } else {
@@ -285,7 +285,10 @@ export function renderDesktopToc(visibleCategoriesData) {
       ${visibleCategoriesData.map(c => `
         <li>
           <a class="desktop-toc-link" href="#cat-${escapeHtml(c.id)}">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.name)}</span>
+            <span class="toc-left">
+              <span class="toc-icon">${renderCategorySvg(c.icon, 15)}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.name)}</span>
+            </span>
             <span class="desktop-toc-count mono-num">${c.done}/${c.total}</span>
           </a>
         </li>
@@ -340,7 +343,7 @@ export function renderCategories(state) {
     if (isFiltering && catItems.length === 0) return '';
 
     const catDone = allCatItems.filter(i => isItemDone(i, members)).length;
-    tocData.push({ id: cat.id, name: cat.name, done: catDone, total: allCatItems.length });
+    tocData.push({ id: cat.id, name: cat.name, icon: cat.icon, done: catDone, total: allCatItems.length });
     const isCollapsed = Boolean(collapsedCategories[cat.id]) && !searchQuery;
 
     const rowsHtml = catItems.length === 0
