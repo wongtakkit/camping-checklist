@@ -62,7 +62,7 @@ function renderOwnerGrid() {
       label: `${m.name} 負責`
     })),
     { type: 'all', id: '', label: '每人必帶 (All)' },
-    { type: 'shared', id: '', label: '共用（帶一份）' }
+    { type: 'shared', id: '', label: '待填' }
   ];
   grid.innerHTML = btns.map(b => {
     const isSel = selectedOwnerTypeInModal === b.type && (b.type !== 'member' || selectedOwnerIdInModal === b.id);
@@ -275,7 +275,7 @@ function formatPendingSummary() {
         const m = members.find(x => x.id === i.ownerId);
         if (m) ownerTag = ` [${m.name}]`;
       } else {
-        ownerTag = ' [共用]';
+        ownerTag = ' [待填]';
       }
       lines.push(`- ${i.name}${noteStr}${ownerTag}${buyTag}`);
     });
@@ -543,7 +543,7 @@ document.getElementById('membersList').addEventListener('click', e => {
     }
     const assignedCount = state.items.filter(i => i.ownerType === 'member' && i.ownerId === m.id).length;
     const msg = assignedCount > 0
-      ? `確定要刪除成員「${m.name}」嗎？其單獨負責的 ${assignedCount} 項裝備將自動轉為「共用」。`
+      ? `確定要刪除成員「${m.name}」嗎？其單獨負責的 ${assignedCount} 項裝備將自動轉為「待填」。`
       : `確定要刪除成員「${m.name}」嗎？`;
     if (confirm(msg)) {
       state.members = state.members.filter(x => x.id !== m.id);

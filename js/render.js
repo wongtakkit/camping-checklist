@@ -82,7 +82,7 @@ export function renderFilters(state) {
       count: basePool.filter(i => i.ownerType === 'all' || (i.ownerType === 'member' && i.ownerId === m.id)).length
     })),
     { key: 'allMembers', label: '每人必帶', count: basePool.filter(i => i.ownerType === 'all').length },
-    { key: 'shared', label: '共用', count: basePool.filter(i => i.ownerType === 'shared').length },
+    { key: 'shared', label: '待填', count: basePool.filter(i => i.ownerType === 'shared').length },
     { key: 'buyDay', label: '當日買', count: basePool.filter(i => i.buyDay).length },
     { key: 'pending', label: '未完成', count: basePool.filter(i => !isItemDone(i, members)).length }
   ];
@@ -129,7 +129,7 @@ function ownerBadgeHtml(item, members) {
       return `<span class="pill" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">${escapeHtml(m.name)}</span>`;
     }
   }
-  return `<span class="pill pill-shared">共用</span>`;
+  return `<span class="pill pill-shared">待填</span>`;
 }
 
 export function updateToggleAllLabel(state) {

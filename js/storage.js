@@ -35,7 +35,7 @@ export function migrateItems(rawList, members) {
         checks: item.checks && typeof item.checks === 'object' ? item.checks : {}
       };
     }
-    const legacyOwner = item.owner || '共用';
+    const legacyOwner = item.owner || '待填';
     if (legacyOwner === 'Both') {
       return {
         id: item.id,
@@ -47,12 +47,12 @@ export function migrateItems(rawList, members) {
         buyDay: Boolean(item.buyDay),
         checked: false,
         checks: {
-          m_po: Boolean(item.poChecked),
-          m_kit: Boolean(item.kitChecked)
+          m_u1: Boolean(item.poChecked),
+          m_u2: Boolean(item.kitChecked)
         }
       };
     }
-    if (legacyOwner === 'Po' || legacyOwner === 'Kit') {
+    if (legacyOwner !== '待填' && legacyOwner !== '共用') {
       const matched = members.find(m => m.name === legacyOwner);
       return {
         id: item.id,
