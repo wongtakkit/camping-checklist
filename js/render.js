@@ -45,7 +45,7 @@ export function renderCategoryDropdowns(state) {
 }
 
 export function renderProgress(state) {
-  const { items, members, categories, activeMemberId } = state;
+  const { items, members, categories, activeMemberId, activeFilter } = state;
   const validCatIds = new Set(categories.map(c => c.id));
   const visibleItems = items.filter(i => validCatIds.has(i.category));
 
@@ -77,13 +77,17 @@ export function renderProgress(state) {
   const sharedDone = sharedItems.filter(i => Boolean(i.checked)).length;
   const buyRemaining = visibleItems.filter(i => i.buyDay && !isItemDone(i, members)).length;
 
+  const allActive = activeFilter === 'allMembers';
+  const sharedActive = activeFilter === 'shared';
+  const buyActive = activeFilter === 'buyDay';
+
   document.getElementById('camperStats').innerHTML = `
     ${memberStatsHtml}
-    <span class="stat-pill pill-both mono-num">每人必帶 ${allDone}/${allItems.length}</span>
-    <span class="stat-pill pill-shared mono-num">待填 ${sharedDone}/${sharedItems.length}</span>
+    <button type="button" class="stat-pill-btn pill-both mono-num ${allActive ? 'active' : ''}" data-action="toggle-stat-filter" data-filter="allMembers" aria-pressed="${allActive}">每人必帶 ${allDone}/${allItems.length}</button>
+    <button type="button" class="stat-pill-btn pill-shared mono-num ${sharedActive ? 'active' : ''}" data-action="toggle-stat-filter" data-filter="shared" aria-pressed="${sharedActive}">待填 ${sharedDone}/${sharedItems.length}</button>
     ${buyRemaining > 0
-      ? `<span class="stat-pill stat-buy mono-num">${UI_ICONS.cart} 當日買尚欠 ${buyRemaining} 項</span>`
-      : `<span class="stat-pill stat-po mono-num">${UI_ICONS.cart} 當日買已齊</span>`}
+      ? `<button type="button" class="stat-pill-btn stat-buy mono-num ${buyActive ? 'active' : ''}" data-action="toggle-stat-filter" data-filter="buyDay" aria-pressed="${buyActive}">${UI_ICONS.cart} 當日買尚欠 ${buyRemaining} 項</button>`
+      : `<button type="button" class="stat-pill-btn stat-po mono-num ${buyActive ? 'active' : ''}" data-action="toggle-stat-filter" data-filter="buyDay" aria-pressed="${buyActive}">${UI_ICONS.cart} 當日買已齊</button>`}
     ${total > 0 && done === total
       ? `<span class="stat-pill stat-po">${UI_ICONS.check} 全部裝備已齊備</span>`
       : ''}
@@ -135,6 +139,7 @@ export function matchesFilter(item, state) {
     if (!hay.includes(q)) return false;
   }
   switch (activeFilter) {
+    case 'allMembers': return item.ownerType === 'all';
     case 'shared': return item.ownerType === 'shared';
     case 'buyDay': return item.buyDay;
     case 'pending': return !isItemDone(item, members);

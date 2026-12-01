@@ -616,6 +616,19 @@ on('camperStats', 'click', e => {
   if (memberBtn) {
     const mId = memberBtn.dataset.memberId;
     state.activeMemberId = state.activeMemberId === mId ? null : mId;
+    if (state.activeMemberId && state.activeFilter === 'shared') {
+      state.activeFilter = 'all';
+    }
+    renderAll(state);
+    return;
+  }
+  const statBtn = e.target.closest('[data-action="toggle-stat-filter"]');
+  if (statBtn) {
+    const nextFilter = statBtn.dataset.filter;
+    state.activeFilter = state.activeFilter === nextFilter ? 'all' : nextFilter;
+    if (state.activeFilter === 'shared') {
+      state.activeMemberId = null;
+    }
     renderAll(state);
   }
 });
