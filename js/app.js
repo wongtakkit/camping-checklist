@@ -1,4 +1,4 @@
-import { ICON_PATHS, UI_ICONS, renderCategorySvg } from './icons.js';
+﻿import { ICON_PATHS, UI_ICONS, renderCategorySvg } from './icons.js';
 import {
   MEMBER_COLORS,
   DEFAULT_META,
@@ -61,6 +61,12 @@ let selectedOwnerIdInModal = '';
 let selectedMemberColor = 'pine';
 let selectedIconInCatModal = 'backpack';
 
+// Null-safe event listener helper (#R3)
+function on(id, ev, fn) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener(ev, fn);
+}
+
 // Register Service Worker for offline support (#03)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', () => {
@@ -95,7 +101,7 @@ function showToast(msg, { isError = false, actionLabel = '', onAction = null, du
   }, actionLabel ? Math.max(duration, 4500) : duration);
 }
 
-document.getElementById('toastAction').addEventListener('click', () => {
+on('toastAction', 'click', () => {
   if (typeof toastActionCallback === 'function') {
     const fn = toastActionCallback;
     toastActionCallback = null;
@@ -229,9 +235,9 @@ function showConfirmDialog({ title = '確認操作', message = '', confirmLabel 
   });
 }
 
-document.getElementById('btnConfirmOk').addEventListener('click', () => resolveConfirm(true));
-document.getElementById('btnConfirmCancel').addEventListener('click', () => resolveConfirm(false));
-document.getElementById('confirmModal').addEventListener('click', e => {
+on('btnConfirmOk', 'click', () => resolveConfirm(true));
+on('btnConfirmCancel', 'click', () => resolveConfirm(false));
+on('confirmModal', 'click', e => {
   if (e.target.id === 'confirmModal') resolveConfirm(false);
 });
 
@@ -537,14 +543,14 @@ function downloadBackupJson(prefix = 'camping-checklist') {
 }
 
 // Event Listeners
-document.getElementById('btnEditTitleIcon').addEventListener('click', openTitleModal);
-document.getElementById('btnCloseTitleModal').addEventListener('click', () => closeModalEl('titleModal'));
-document.getElementById('btnCancelTitleModal').addEventListener('click', () => closeModalEl('titleModal'));
-document.getElementById('titleModal').addEventListener('click', e => {
+on('btnEditTitleIcon', 'click', openTitleModal);
+on('btnCloseTitleModal', 'click', () => closeModalEl('titleModal'));
+on('btnCancelTitleModal', 'click', () => closeModalEl('titleModal'));
+on('titleModal', 'click', e => {
   if (e.target.id === 'titleModal') closeModalEl('titleModal');
 });
 
-document.getElementById('titleForm').addEventListener('submit', e => {
+on('titleForm', 'submit', e => {
   e.preventDefault();
   const title = document.getElementById('inputTitle').value.trim();
   if (!title) return;
@@ -555,12 +561,12 @@ document.getElementById('titleForm').addEventListener('submit', e => {
   renderMeta(state.meta);
 });
 
-document.getElementById('categoryFilter').addEventListener('change', e => {
+on('categoryFilter', 'change', e => {
   state.activeCategoryFilter = e.target.value;
   renderAll(state);
 });
 
-document.getElementById('filterRow').addEventListener('click', e => {
+on('filterRow', 'click', e => {
   const chip = e.target.closest('.filter-chip');
   if (!chip) return;
   state.activeFilter = chip.dataset.filter;
@@ -582,16 +588,16 @@ searchClear.addEventListener('click', () => {
   renderCategories(state);
 });
 
-document.getElementById('btnSortDone').addEventListener('click', () => {
+on('btnSortDone', 'click', () => {
   sortCompletedToBottom(state);
   saveAndNotify();
   renderCategories(state);
   showToast('已完成項目已整理到底部');
 });
 
-document.getElementById('btnAddCategoryInline').addEventListener('click', () => openCategoryModal(null));
+on('btnAddCategoryInline', 'click', () => openCategoryModal(null));
 
-document.getElementById('btnToggleHideDone').addEventListener('click', () => {
+on('btnToggleHideDone', 'click', () => {
   state.hideCompleted = !state.hideCompleted;
   try {
     localStorage.setItem(HIDE_DONE_KEY, JSON.stringify(state.hideCompleted));
@@ -600,7 +606,7 @@ document.getElementById('btnToggleHideDone').addEventListener('click', () => {
   renderCategories(state);
 });
 
-document.getElementById('camperStats').addEventListener('click', e => {
+on('camperStats', 'click', e => {
   const inlineManage = e.target.closest('#btnManageMembersInline');
   if (inlineManage) {
     openMembersModal();
@@ -614,28 +620,28 @@ document.getElementById('camperStats').addEventListener('click', e => {
   }
 });
 
-document.getElementById('btnToggleAll').addEventListener('click', () => {
+on('btnToggleAll', 'click', () => {
   const anyExpanded = state.categories.some(c => !state.collapsedCategories[c.id]);
   state.categories.forEach(c => { state.collapsedCategories[c.id] = anyExpanded; });
   saveCollapsed(state.collapsedCategories);
   renderCategories(state);
 });
 
-document.getElementById('btnAddCategory').addEventListener('click', () => openCategoryModal(null));
-document.getElementById('btnCloseCatModal').addEventListener('click', () => closeModalEl('categoryModal'));
-document.getElementById('btnCancelCatModal').addEventListener('click', () => closeModalEl('categoryModal'));
-document.getElementById('categoryModal').addEventListener('click', e => {
+on('btnAddCategory', 'click', () => openCategoryModal(null));
+on('btnCloseCatModal', 'click', () => closeModalEl('categoryModal'));
+on('btnCancelCatModal', 'click', () => closeModalEl('categoryModal'));
+on('categoryModal', 'click', e => {
   if (e.target.id === 'categoryModal') closeModalEl('categoryModal');
 });
 
-document.getElementById('iconPickerGrid').addEventListener('click', e => {
+on('iconPickerGrid', 'click', e => {
   const btn = e.target.closest('.icon-pick-btn');
   if (!btn) return;
   selectedIconInCatModal = btn.dataset.icon;
   renderIconPicker();
 });
 
-document.getElementById('categoryForm').addEventListener('submit', e => {
+on('categoryForm', 'submit', e => {
   e.preventDefault();
   const catId = document.getElementById('editCatId').value;
   const name = document.getElementById('inputCatName').value.trim();
@@ -660,7 +666,7 @@ document.getElementById('categoryForm').addEventListener('submit', e => {
   renderAll(state);
 });
 
-document.getElementById('categoriesList').addEventListener('click', async e => {
+on('categoriesList', 'click', async e => {
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
   const action = btn.dataset.action;
@@ -713,7 +719,8 @@ document.getElementById('categoriesList').addEventListener('click', async e => {
 
   if (action === 'delete-cat') {
     closeAllCatMenus();
-    const cat = state.categories.find(c => c.id === btn.dataset.cat);
+    const catIdx = state.categories.findIndex(c => c.id === btn.dataset.cat);
+    const cat = state.categories[catIdx];
     if (!cat) return;
     const count = state.items.filter(i => i.category === cat.id).length;
     const msg = count > 0
@@ -725,6 +732,11 @@ document.getElementById('categoriesList').addEventListener('click', async e => {
       if (state.activeCategoryFilter === cat.id) state.activeCategoryFilter = 'all';
       if (saveAndNotify()) showToast('已刪除分類');
       renderAll(state);
+      const nextCat = state.categories[catIdx] || state.categories[catIdx - 1];
+      const nextFocusEl = nextCat
+        ? document.querySelector(`#cat-${CSS.escape(nextCat.id)} .category-toggle-area`)
+        : document.querySelector('[data-action="empty-add-cat"]');
+      if (nextFocusEl) nextFocusEl.focus();
     }
     return;
   }
@@ -766,7 +778,7 @@ document.getElementById('categoriesList').addEventListener('click', async e => {
   }
 });
 
-document.getElementById('ownerGrid').addEventListener('click', e => {
+on('ownerGrid', 'click', e => {
   const btn = e.target.closest('.owner-option');
   if (!btn) return;
   selectedOwnerTypeInModal = btn.dataset.ownerType;
@@ -774,49 +786,59 @@ document.getElementById('ownerGrid').addEventListener('click', e => {
   renderOwnerGrid();
 });
 
-document.getElementById('btnAdd').addEventListener('click', () => openItemModal(null));
-document.getElementById('btnCloseItemModal').addEventListener('click', () => closeModalEl('itemModal'));
-document.getElementById('btnCancelItemModal').addEventListener('click', () => closeModalEl('itemModal'));
-document.getElementById('itemModal').addEventListener('click', e => {
+on('btnAdd', 'click', () => openItemModal(null));
+on('btnCloseItemModal', 'click', () => closeModalEl('itemModal'));
+on('btnCancelItemModal', 'click', () => closeModalEl('itemModal'));
+on('itemModal', 'click', e => {
   if (e.target.id === 'itemModal') closeModalEl('itemModal');
 });
 
-document.getElementById('itemForm').addEventListener('submit', e => {
+on('itemForm', 'submit', e => {
   e.preventDefault();
   saveItemFromModal(false);
 });
 
-document.getElementById('btnSaveAndNext').addEventListener('click', () => {
+on('btnSaveAndNext', 'click', () => {
   saveItemFromModal(true);
 });
 
-document.getElementById('btnDeleteInModal').addEventListener('click', async () => {
+on('btnDeleteInModal', 'click', async () => {
   const id = document.getElementById('editItemId').value;
   const item = state.items.find(i => i.id === id);
   if (!item) return;
   if (await showConfirmDialog({ title: '刪除裝備', message: `確定要刪除「${item.name}」嗎？`, confirmLabel: '刪除', isDanger: true })) {
+    const catId = item.category;
+    const catItemsBefore = state.items.filter(i => i.category === catId);
+    const idxInCat = catItemsBefore.findIndex(i => i.id === id);
     state.items = state.items.filter(i => i.id !== id);
     if (saveAndNotify()) showToast('已刪除裝備');
     closeModalEl('itemModal');
     renderAll(state);
+
+    const catItemsAfter = state.items.filter(i => i.category === catId);
+    const nextItem = catItemsAfter[idxInCat] || catItemsAfter[idxInCat - 1];
+    const nextFocusEl = nextItem
+      ? document.querySelector(`.item-row[data-id="${CSS.escape(nextItem.id)}"] [data-action="edit"]`)
+      : document.querySelector(`#cat-${CSS.escape(catId)} .category-toggle-area`);
+    if (nextFocusEl) nextFocusEl.focus();
   }
 });
 
-document.getElementById('btnManageMembers').addEventListener('click', openMembersModal);
-document.getElementById('btnCloseMembersModal').addEventListener('click', () => closeModalEl('membersModal'));
-document.getElementById('btnCancelMemberEdit').addEventListener('click', resetMemberForm);
-document.getElementById('membersModal').addEventListener('click', e => {
+on('btnManageMembers', 'click', openMembersModal);
+on('btnCloseMembersModal', 'click', () => closeModalEl('membersModal'));
+on('btnCancelMemberEdit', 'click', resetMemberForm);
+on('membersModal', 'click', e => {
   if (e.target.id === 'membersModal') closeModalEl('membersModal');
 });
 
-document.getElementById('memberColorPicker').addEventListener('click', e => {
+on('memberColorPicker', 'click', e => {
   const btn = e.target.closest('.color-dot-btn');
   if (!btn) return;
   selectedMemberColor = btn.dataset.color;
   renderMemberColorPicker();
 });
 
-document.getElementById('membersList').addEventListener('click', async e => {
+on('membersList', 'click', async e => {
   const btn = e.target.closest('[data-member-action]');
   if (!btn) return;
   const mId = btn.dataset.id;
@@ -860,11 +882,11 @@ document.getElementById('membersList').addEventListener('click', async e => {
   }
 });
 
-document.getElementById('btnCancelTransfer').addEventListener('click', () => {
+on('btnCancelTransfer', 'click', () => {
   document.getElementById('memberTransferBox').style.display = 'none';
 });
 
-document.getElementById('btnConfirmTransfer').addEventListener('click', () => {
+on('btnConfirmTransfer', 'click', () => {
   const mId = document.getElementById('deleteMemberId').value;
   const target = document.getElementById('transferTargetSelect').value;
   if (!mId) return;
@@ -889,7 +911,7 @@ document.getElementById('btnConfirmTransfer').addEventListener('click', () => {
   renderAll(state);
 });
 
-document.getElementById('memberForm').addEventListener('submit', e => {
+on('memberForm', 'submit', e => {
   e.preventDefault();
   const mId = document.getElementById('editMemberId').value;
   const name = document.getElementById('inputMemberName').value.trim();
@@ -915,7 +937,7 @@ document.getElementById('memberForm').addEventListener('submit', e => {
   renderAll(state);
 });
 
-document.getElementById('btnSettingsMenu').addEventListener('click', e => {
+on('btnSettingsMenu', 'click', e => {
   e.stopPropagation();
   const menu = document.getElementById('settingsMenu');
   const isOpen = menu.classList.contains('open');
@@ -928,11 +950,11 @@ document.getElementById('btnSettingsMenu').addEventListener('click', e => {
   }
 });
 
-document.getElementById('settingsMenu').addEventListener('click', () => {
+on('settingsMenu', 'click', () => {
   closeSettingsMenu();
 });
 
-document.getElementById('btnClearChecks').addEventListener('click', async () => {
+on('btnClearChecks', 'click', async () => {
   if (await showConfirmDialog({ title: '清空勾選狀態', message: '確定要清空所有勾選狀態嗎？\n（你的自訂分類、成員及裝備均會保留）', confirmLabel: '清空勾選', isDanger: false })) {
     state.items.forEach(i => {
       i.checked = false;
@@ -944,33 +966,33 @@ document.getElementById('btnClearChecks').addEventListener('click', async () => 
 });
 
 // Copy Preview Modal (#05)
-document.getElementById('btnCopySummary').addEventListener('click', () => {
+on('btnCopySummary', 'click', () => {
   document.getElementById('copyPreviewText').value = formatPendingSummary();
   openModalEl('copyPreviewModal', '#btnConfirmCopy');
 });
-document.getElementById('btnCloseCopyModal').addEventListener('click', () => closeModalEl('copyPreviewModal'));
-document.getElementById('btnCancelCopyModal').addEventListener('click', () => closeModalEl('copyPreviewModal'));
-document.getElementById('copyPreviewModal').addEventListener('click', e => {
+on('btnCloseCopyModal', 'click', () => closeModalEl('copyPreviewModal'));
+on('btnCancelCopyModal', 'click', () => closeModalEl('copyPreviewModal'));
+on('copyPreviewModal', 'click', e => {
   if (e.target.id === 'copyPreviewModal') closeModalEl('copyPreviewModal');
 });
-document.getElementById('btnConfirmCopy').addEventListener('click', async () => {
+on('btnConfirmCopy', 'click', async () => {
   const text = document.getElementById('copyPreviewText').value;
   const ok = await copyTextToClipboard(text);
   closeModalEl('copyPreviewModal');
   showToast(ok ? '已複製清單到剪貼簿' : '複製失敗，請手動全選複製', { isError: !ok });
 });
 
-document.getElementById('btnExport').addEventListener('click', () => {
+on('btnExport', 'click', () => {
   downloadBackupJson('camping-checklist');
   showToast('已匯出 JSON 備份');
 });
 
-document.getElementById('btnImport').addEventListener('click', () => {
+on('btnImport', 'click', () => {
   document.getElementById('importFile').click();
 });
 
 // Safe Import with confirm + auto-backup + orphan check (#04)
-document.getElementById('importFile').addEventListener('change', e => {
+on('importFile', 'change', e => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
@@ -1031,7 +1053,7 @@ document.getElementById('importFile').addEventListener('change', e => {
   e.target.value = '';
 });
 
-document.getElementById('btnReset').addEventListener('click', async () => {
+on('btnReset', 'click', async () => {
   const ok = await showConfirmDialog({
     title: '重設為預設清單',
     message: '確定要重設嗎？將會還原預設標題、分類、成員並清空所有自訂裝備與勾選狀態。\n確認後會先自動為你下載一份目前資料的備份。',
