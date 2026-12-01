@@ -1,0 +1,2595 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Camping Checklist · Po &amp; Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F9FAFB;
+      --bg-surface: #FFFFFF;
+      --bg-mist: #F1F5F9;
+      --border-frost: rgba(226, 232, 240, 0.9);
+      --border-strong: #CBD5E1;
+
+      --pine-deep: #1B4332;
+      --pine-mid: #2D6A4F;
+      --spruce: #40916C;
+
+      --text-primary: #18181B;
+      --text-body: #27272A;
+      --text-muted: #71717A;
+      --text-strike: #71717A;
+
+      --po-bg: #ECFDF5;
+      --po-text: #1B4332;
+      --po-border: #A7F3D0;
+
+      --kit-bg: #FDF2E9;
+      --kit-text: #933D0D;
+      --kit-border: #F8C8A5;
+
+      --both-bg: #F1F5F9;
+      --both-text: #1E293B;
+      --both-border: #CBD5E1;
+
+      /* Dynamic Member Low-Saturation Outdoor Palettes */
+      --m-pine-bg: #ECFDF5; --m-pine-text: #1B4332; --m-pine-border: #A7F3D0; --m-pine-dot: #2D6A4F;
+      --m-terracotta-bg: #FDF2E9; --m-terracotta-text: #933D0D; --m-terracotta-border: #F8C8A5; --m-terracotta-dot: #D97736;
+      --m-ocean-bg: #EFF6FF; --m-ocean-text: #1E3A8A; --m-ocean-border: #BFDBFE; --m-ocean-dot: #2563EB;
+      --m-amber-bg: #FEFCE8; --m-amber-text: #854D0E; --m-amber-border: #FDE047; --m-amber-dot: #CA8A04;
+      --m-slate-bg: #F1F5F9; --m-slate-text: #334155; --m-slate-border: #CBD5E1; --m-slate-dot: #64748B;
+
+      --shared-bg: #FEFCE8;
+      --shared-text: #854D0E;
+      --shared-border: #FEF08A;
+
+      --buy-bg: #FFF7ED;
+      --buy-text: #B45309;
+      --buy-border: #FDBA74;
+
+      --terracotta: #D97736;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 4px 16px -2px rgba(27, 67, 50, 0.06);
+      --shadow-fab: 0 8px 24px -4px rgba(24, 24, 27, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-body);
+      line-height: 1.5;
+      font-size: 14px;
+      padding-bottom: 100px;
+    }
+
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    /* Sticky Header */
+    .header-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(249, 250, 251, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-frost);
+      padding: 12px 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      padding: 4px 6px 4px 0;
+      margin: 0;
+      text-align: left;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      transition: background 0.15s;
+    }
+
+    .brand-btn:hover {
+      background: var(--bg-mist);
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--pine-deep);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(17px, 3vw, 20px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .brand-edit-hint {
+      color: var(--text-muted);
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-frost);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-mist);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Progress Card */
+    .progress-card {
+      margin: 14px 16px 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-frost);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .progress-main {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .progress-pct {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--pine-deep);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-mist);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pine-deep), var(--spruce));
+      border-radius: 999px;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .camper-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .stat-po {
+      background: var(--po-bg);
+      color: var(--po-text);
+      border-color: var(--po-border);
+    }
+
+    .stat-kit {
+      background: var(--kit-bg);
+      color: var(--kit-text);
+      border-color: var(--kit-border);
+    }
+
+    .stat-buy {
+      background: var(--buy-bg);
+      color: var(--buy-text);
+      border-color: var(--buy-border);
+    }
+
+    /* Search & Filters */
+    .controls-section {
+      padding: 12px 16px 4px;
+    }
+
+    .search-filter-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .search-filter-grid {
+        grid-template-columns: 1.4fr 1fr;
+      }
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input,
+    .category-select {
+      width: 100%;
+      height: 46px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-frost);
+      background: var(--bg-surface);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input {
+      padding: 0 40px 0 42px;
+    }
+
+    .category-select {
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    .search-input:focus,
+    .category-select:focus {
+      border-color: var(--pine-deep);
+      box-shadow: 0 0 0 2px rgba(27, 67, 50, 0.1);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0 4px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex-shrink: 0;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-frost);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .filter-chip.active {
+      background: var(--pine-deep);
+      color: #FFFFFF;
+      border-color: var(--pine-deep);
+    }
+
+    .filter-count {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    .toolbar-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 16px 10px;
+      gap: 8px;
+    }
+
+    .text-btn {
+      height: 36px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--pine-mid);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .text-btn:hover {
+      background: var(--bg-mist);
+    }
+
+    .text-btn-outline {
+      border-color: var(--border-frost);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    /* Category Accordions */
+    .categories-list {
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .categories-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .category-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-frost);
+      border-radius: var(--radius-lg);
+      overflow: visible;
+      position: relative;
+    }
+
+    .category-header {
+      min-height: 56px;
+      padding: 8px 12px 8px 14px;
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .category-toggle-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: none;
+      background: transparent;
+      padding: 6px 4px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .cat-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--bg-mist);
+      color: var(--pine-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .category-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .category-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-mist);
+      color: var(--text-body);
+      flex-shrink: 0;
+    }
+
+    .category-badge.complete {
+      background: var(--po-bg);
+      color: var(--po-text);
+    }
+
+    .category-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .cat-action-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .cat-action-btn:hover {
+      background: var(--bg-mist);
+      color: var(--text-primary);
+    }
+
+    .cat-action-btn.add-item:hover {
+      background: var(--po-bg);
+      color: var(--pine-deep);
+    }
+
+    .cat-more-wrap {
+      position: relative;
+    }
+
+    .cat-more-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      min-width: 148px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 25px -5px rgba(24, 24, 27, 0.14);
+      padding: 4px;
+      z-index: 25;
+      display: none;
+    }
+
+    .cat-more-menu.open {
+      display: block;
+    }
+
+    .cat-more-item {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-body);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .cat-more-item:hover {
+      background: var(--bg-mist);
+    }
+
+    .cat-more-item.danger {
+      color: #BE123C;
+    }
+
+    .cat-more-item.danger:hover {
+      background: #FFF1F2;
+    }
+
+    .chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .category-card.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .category-items {
+      border-top: 1px solid var(--border-frost);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .category-card.collapsed .category-items {
+      display: none;
+    }
+
+    .cat-empty-row {
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Item Row */
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-frost);
+      transition: background 0.15s;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-row.done {
+      background: #FAFAFB;
+    }
+
+    .check-hit {
+      width: 44px;
+      height: 44px;
+      margin: -6px 0 -6px -6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      padding: 0;
+    }
+
+    .checkbox-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .item-row.done .checkbox-box {
+      background: var(--spruce);
+      border-color: var(--spruce);
+      color: #FFFFFF;
+    }
+
+    .both-icon-slot {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--both-bg);
+      color: var(--both-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .item-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .item-row.done .item-name {
+      color: var(--text-strike);
+      text-decoration: line-through;
+    }
+
+    .item-note {
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .pill-po {
+      background: var(--po-bg);
+      color: var(--po-text);
+      border-color: var(--po-border);
+    }
+
+    .pill-kit {
+      background: var(--kit-bg);
+      color: var(--kit-text);
+      border-color: var(--kit-border);
+    }
+
+    .pill-shared {
+      background: var(--shared-bg);
+      color: var(--shared-text);
+      border-color: var(--shared-border);
+    }
+
+    .pill-both {
+      background: var(--both-bg);
+      color: var(--both-text);
+      border-color: var(--both-border);
+    }
+
+    .pill-buy {
+      background: var(--buy-bg);
+      color: var(--buy-text);
+      border-color: var(--buy-border);
+    }
+
+    /* Dual Check Pills for Both */
+    .dual-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .member-toggle {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .member-toggle.checked-member {
+      background: var(--m-bg, var(--po-bg));
+      color: var(--m-text, var(--po-text));
+      border-color: var(--m-dot, var(--spruce));
+    }
+
+    .member-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-frost);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-surface);
+    }
+
+    .member-badge-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .color-picker-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .color-dot-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+
+    .color-dot-btn.selected {
+      border-color: var(--text-primary);
+      transform: scale(1.1);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .row-action-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .row-action-btn:hover {
+      background: var(--bg-mist);
+      color: var(--text-primary);
+    }
+
+    .row-action-btn.delete:hover {
+      background: var(--buy-bg);
+      color: var(--buy-text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-state-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      border-radius: 12px;
+      background: var(--bg-mist);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: var(--pine-deep);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-fab);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .fab:hover {
+      background: var(--pine-mid);
+    }
+
+    .fab:active {
+      transform: scale(0.94);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.45);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      max-height: 90dvh;
+      overflow-y: auto;
+      transform: translateY(20px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: var(--radius-lg);
+        transform: translateY(10px) scale(0.98);
+      }
+      .modal-backdrop.open .modal-sheet {
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-body);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 46px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-frost);
+      background: var(--bg-mist);
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .form-control:focus {
+      background: #FFFFFF;
+      border-color: var(--pine-deep);
+    }
+
+    .owner-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .owner-option {
+      height: 44px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-frost);
+      background: var(--bg-surface);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-body);
+      cursor: pointer;
+    }
+
+    .owner-option.selected {
+      border-color: var(--pine-deep);
+      background: var(--po-bg);
+      color: var(--pine-deep);
+    }
+
+    .icon-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .icon-pick-btn {
+      height: 44px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-frost);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .icon-pick-btn.selected {
+      border-color: var(--pine-deep);
+      background: var(--po-bg);
+      color: var(--pine-deep);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: var(--bg-mist);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+    }
+
+    .toggle-row-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .toggle-row input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--pine-deep);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      height: 48px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-body);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      flex: 2;
+      height: 48px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--pine-deep);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .btn-outline-primary {
+      flex: 1.5;
+      height: 48px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--pine-deep);
+      background: var(--po-bg);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--pine-deep);
+      cursor: pointer;
+    }
+
+    .btn-danger-ghost {
+      width: 100%;
+      height: 44px;
+      margin-top: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid #FECDD3;
+      background: #FFF1F2;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #BE123C;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .settings-wrap {
+      position: relative;
+    }
+
+    .settings-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 224px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 28px -4px rgba(24, 24, 27, 0.16);
+      padding: 6px;
+      z-index: 45;
+      display: none;
+    }
+
+    .settings-menu.open {
+      display: block;
+    }
+
+    .settings-divider {
+      height: 1px;
+      background: var(--border-frost);
+      margin: 4px 6px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-primary);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-sticky">
+      <div class="top-bar">
+        <button class="brand-btn" id="btnEditTitle" title="點擊修改標題">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 20h18L12 4 3 20z"/>
+              <path d="M12 4v16"/>
+              <path d="M9 20l3-5 3 5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1 class="brand-title" id="appTitle">Camping Checklist</h1>
+              <svg class="brand-edit-hint" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </div>
+            <p class="brand-sub" id="appSubtitle">Po &amp; Kit · 2日1夜冬季露營</p>
+          </div>
+        </button>
+        <div class="header-actions">
+          <button class="icon-btn" id="btnCopySummary" title="複製未完成 / 當日買清單 (WhatsApp)" aria-label="複製未完成清單">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <div class="settings-wrap">
+            <button class="icon-btn" id="btnSettingsMenu" title="設定與管理" aria-label="設定與管理" aria-haspopup="true" aria-expanded="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <div class="settings-menu" id="settingsMenu" role="menu">
+              <button class="cat-more-item" role="menuitem" id="btnAddCategory">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+                新增分類
+              </button>
+              <button class="cat-more-item" role="menuitem" id="btnManageMembers">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                管理成員
+              </button>
+              <button class="cat-more-item" role="menuitem" id="btnClearChecks">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                只清空勾選（新旅程）
+              </button>
+              <div class="settings-divider"></div>
+              <button class="cat-more-item" role="menuitem" id="btnExport">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                匯出 JSON 備份
+              </button>
+              <button class="cat-more-item" role="menuitem" id="btnImport">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                匯入 JSON
+              </button>
+              <div class="settings-divider"></div>
+              <button class="cat-more-item danger" role="menuitem" id="btnReset">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                重設為預設清單
+              </button>
+            </div>
+          </div>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
+        </div>
+      </div>
+    </header>
+
+    <section class="progress-card" aria-label="準備進度">
+      <div class="progress-top">
+        <span class="progress-main mono-num" id="progressText">0 / 50 已準備</span>
+        <span class="progress-pct mono-num" id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="camper-stats" id="camperStats"></div>
+    </section>
+
+    <section class="controls-section">
+      <div class="search-filter-grid">
+        <div class="search-box">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="搜尋裝備、備註..." />
+          <button class="search-clear" id="searchClear" aria-label="清除搜尋">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <select id="categoryFilter" class="category-select" aria-label="按分類篩選">
+          <option value="all">全部分類</option>
+        </select>
+      </div>
+
+      <div class="filter-row" id="filterRow"></div>
+    </section>
+
+    <div class="toolbar-sub" style="justify-content:flex-end;">
+      <button class="text-btn" id="btnToggleAll">全部收合</button>
+    </div>
+
+    <main class="categories-list" id="categoriesList"></main>
+  </div>
+
+  <button class="fab" id="btnAdd" aria-label="新增裝備" title="新增裝備">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <!-- Item Modal -->
+  <div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="itemModalTitle">新增裝備</h2>
+        <button class="icon-btn" id="btnCloseItemModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="itemForm">
+        <input type="hidden" id="editItemId" />
+        <div class="form-group">
+          <label class="form-label" for="inputName">物品名稱 *</label>
+          <input class="form-control" id="inputName" required placeholder="例如：暖包、營燈" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputCategory">分類</label>
+          <select class="form-control" id="inputCategory"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputNote">數量 / 備註</label>
+          <input class="form-control" id="inputNote" placeholder="例如：2罐、菇、娃娃菜" />
+        </div>
+        <div class="form-group">
+          <span class="form-label">負責人 / 帶法</span>
+          <div class="owner-grid" id="ownerGrid"></div>
+        </div>
+        <div class="form-group">
+          <label class="toggle-row">
+            <span class="toggle-row-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              需要當日買
+            </span>
+            <input type="checkbox" id="inputBuyDay" />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnCancelItemModal">取消</button>
+          <button type="button" class="btn-outline-primary" id="btnSaveAndNext" style="display:none;">儲存並新增下一個</button>
+          <button type="submit" class="btn-primary">儲存</button>
+        </div>
+        <button type="button" class="btn-danger-ghost" id="btnDeleteInModal" style="display:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          刪除此裝備
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-backdrop" id="categoryModal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="catModalTitle">新增分類</h2>
+        <button class="icon-btn" id="btnCloseCatModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="categoryForm">
+        <input type="hidden" id="editCatId" />
+        <div class="form-group">
+          <label class="form-label" for="inputCatName">分類名稱 *</label>
+          <input class="form-control" id="inputCatName" required placeholder="例如：攝影器材、急救應變" />
+        </div>
+        <div class="form-group">
+          <span class="form-label">選擇圖示 (SVG Metaphor Icon)</span>
+          <div class="icon-picker-grid" id="iconPickerGrid"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnCancelCatModal">取消</button>
+          <button type="submit" class="btn-primary">儲存分類</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Title Modal -->
+  <div class="modal-backdrop" id="titleModal" role="dialog" aria-modal="true" aria-labelledby="titleModalHeading">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="titleModalHeading">編輯清單標題</h2>
+        <button class="icon-btn" id="btnCloseTitleModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="titleForm">
+        <div class="form-group">
+          <label class="form-label" for="inputTitle">主標題 *</label>
+          <input class="form-control" id="inputTitle" required placeholder="例如：Camping Checklist" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputSubtitle">副標題</label>
+          <input class="form-control" id="inputSubtitle" placeholder="例如：Po & Kit · 2日1夜冬季露營" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnCancelTitleModal">取消</button>
+          <button type="submit" class="btn-primary">儲存標題</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Members Modal -->
+  <div class="modal-backdrop" id="membersModal" role="dialog" aria-modal="true" aria-labelledby="membersModalHeading">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="membersModalHeading">管理露營成員</h2>
+        <button class="icon-btn" id="btnCloseMembersModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="membersList"></div>
+      <form id="memberForm" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-frost);">
+        <input type="hidden" id="editMemberId" />
+        <div class="form-group">
+          <label class="form-label" for="inputMemberName" id="memberFormLabel">新增成員</label>
+          <input class="form-control" id="inputMemberName" required placeholder="例如：Alex、Mandy" />
+        </div>
+        <div class="form-group">
+          <span class="form-label">代表色</span>
+          <div class="color-picker-row" id="memberColorPicker"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnCancelMemberEdit" style="display:none;">取消編輯</button>
+          <button type="submit" class="btn-primary" id="btnSaveMember">新增成員</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'camping_checklist_v1';
+    const CATEGORIES_KEY = 'camping_checklist_categories_v1';
+    const MEMBERS_KEY = 'camping_checklist_members_v1';
+    const META_KEY = 'camping_checklist_meta_v1';
+    const COLLAPSE_KEY = 'camping_checklist_collapsed_v1';
+
+    const MEMBER_COLORS = ['pine', 'terracotta', 'ocean', 'amber', 'slate'];
+
+    const DEFAULT_MEMBERS = [
+      { id: 'm_po', name: 'Po', color: 'pine' },
+      { id: 'm_kit', name: 'Kit', color: 'terracotta' }
+    ];
+
+    // Unified 2px-stroke Outdoor SVG Metaphor Icon System (Zero Emoji)
+    const ICON_PATHS = {
+      tent: '<path d="M3 20h18L12 4 3 20z"/><path d="M12 4v16"/><path d="M9 20l3-5 3 5"/>',
+      flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+      utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+      flashlight: '<path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" y1="6" x2="18" y2="6"/><line x1="12" y1="12" x2="12" y2="12.01"/>',
+      wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+      heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+      shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+      headphones: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+      backpack: '<path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10Z"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5"/><path d="M8 10h8"/>',
+      compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+      droplet: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+      snowflake: '<line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/>'
+    };
+
+    const UI_ICONS = {
+      cart: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
+      users: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      circle: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg>',
+      plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+      edit: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+      trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+      chevron: '<svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+      more: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
+      inbox: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>'
+    };
+
+    function renderCategorySvg(iconKey, size = 18) {
+      const paths = ICON_PATHS[iconKey] || ICON_PATHS.backpack;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+    }
+
+    const DEFAULT_META = {
+      title: 'Camping Checklist',
+      subtitle: 'Po & Kit · 2日1夜冬季露營'
+    };
+
+    const DEFAULT_CATEGORIES = [
+      { id: '營帳與睡眠', name: '營帳與睡眠', icon: 'tent' },
+      { id: '煮食與餐具', name: '煮食與餐具', icon: 'flame' },
+      { id: '食物與飲品', name: '食物與飲品', icon: 'utensils' },
+      { id: '照明與電源', name: '照明與電源', icon: 'flashlight' },
+      { id: '工具與清潔', name: '工具與清潔', icon: 'wrench' },
+      { id: '個人護理與藥物', name: '個人護理與藥物', icon: 'heart' },
+      { id: '衣物', name: '衣物', icon: 'shirt' },
+      { id: '娛樂與其他', name: '娛樂與其他', icon: 'headphones' }
+    ];
+
+    const DEFAULT_ITEMS = [
+      { id: 'i1', category: '營帳與睡眠', name: '營', note: '', owner: 'Po', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i2', category: '營帳與睡眠', name: '睡袋', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i3', category: '營帳與睡眠', name: '睡墊', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i4', category: '營帳與睡眠', name: '枕頭', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i5', category: '營帳與睡眠', name: '野餐墊', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i6', category: '營帳與睡眠', name: '營釘、營錘', note: '', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+
+      { id: 'i7', category: '煮食與餐具', name: 'Gas', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i8', category: '煮食與餐具', name: '爐', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i9', category: '煮食與餐具', name: '煲', note: '', owner: 'Po', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i10', category: '煮食與餐具', name: '煎pan', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i11', category: '煮食與餐具', name: '火機', note: '', owner: 'Po', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i12', category: '煮食與餐具', name: '火槍頭', note: '', owner: 'Po', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i13', category: '煮食與餐具', name: '砧板', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i14', category: '煮食與餐具', name: '餐具(筷子, 叉, spoon, 杯, 碗, 碟)', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i15', category: '煮食與餐具', name: '洗潔精', note: '', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i16', category: '煮食與餐具', name: '百潔布', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i17', category: '煮食與餐具', name: '擋風板', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i18', category: '煮食與餐具', name: '摺疊水袋', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+
+      { id: 'i19', category: '食物與飲品', name: '烏冬', note: '', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i20', category: '食物與飲品', name: '菜類', note: '菇、娃娃菜', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i21', category: '食物與飲品', name: '肥牛', note: '', owner: '共用', buyDay: true, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i22', category: '食物與飲品', name: '雞蛋', note: '', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i23', category: '食物與飲品', name: '零食', note: '', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i24', category: '食物與飲品', name: '調味', note: '', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i25', category: '食物與飲品', name: '飲品', note: '', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i26', category: '食物與飲品', name: '水', note: '', owner: '共用', buyDay: true, checked: false, poChecked: false, kitChecked: false },
+
+      { id: 'i27', category: '照明與電源', name: '燈', note: '', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i28', category: '照明與電源', name: '頭燈', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i29', category: '照明與電源', name: '電筒', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i30', category: '照明與電源', name: '尿袋', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i31', category: '照明與電源', name: '充電線', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+
+      { id: 'i32', category: '工具與清潔', name: '萬用刀', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i33', category: '工具與清潔', name: '鎖', note: '', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i34', category: '工具與清潔', name: '垃圾袋', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i35', category: '工具與清潔', name: '濕紙巾', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i36', category: '工具與清潔', name: '紙巾', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i37', category: '工具與清潔', name: 'Umbrella', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+
+      { id: 'i38', category: '個人護理與藥物', name: '牙刷', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i39', category: '個人護理與藥物', name: '牙膏', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i40', category: '個人護理與藥物', name: '毛巾', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i41', category: '個人護理與藥物', name: '潔面紙巾', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i42', category: '個人護理與藥物', name: '潔身紙巾', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i43', category: '個人護理與藥物', name: '藥物', note: '', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i44', category: '個人護理與藥物', name: '眼鏡', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i45', category: '個人護理與藥物', name: 'con', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i46', category: '個人護理與藥物', name: 'con 夾', note: '', owner: 'Kit', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+
+      { id: 'i47', category: '衣物', name: '衫褲', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i48', category: '衣物', name: '拖鞋', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+
+      { id: 'i49', category: '娛樂與其他', name: 'iPad', note: '', owner: '共用', buyDay: false, checked: false, poChecked: false, kitChecked: false },
+      { id: 'i50', category: '娛樂與其他', name: '耳機', note: '', owner: 'Both', buyDay: false, checked: false, poChecked: false, kitChecked: false }
+    ];
+
+    let meta = loadJSON(META_KEY, DEFAULT_META);
+    let categories = loadJSON(CATEGORIES_KEY, DEFAULT_CATEGORIES);
+    let members = loadJSON(MEMBERS_KEY, DEFAULT_MEMBERS);
+    let items = migrateItems(loadJSON(STORAGE_KEY, DEFAULT_ITEMS));
+    let collapsedCategories = loadJSON(COLLAPSE_KEY, {});
+    let activeFilter = 'all';
+    let activeCategoryFilter = 'all';
+    let searchQuery = '';
+    let selectedOwnerTypeInModal = 'shared';
+    let selectedOwnerIdInModal = '';
+    let selectedMemberColor = 'pine';
+    let selectedIconInCatModal = 'backpack';
+
+    function migrateItems(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList.map(item => {
+        if (item.ownerType) {
+          return {
+            ...item,
+            checks: item.checks && typeof item.checks === 'object' ? item.checks : {}
+          };
+        }
+        // Migrate legacy Po / Kit / Both / 共用
+        const legacyOwner = item.owner || '共用';
+        if (legacyOwner === 'Both') {
+          return {
+            id: item.id,
+            category: item.category,
+            name: item.name,
+            note: item.note || '',
+            ownerType: 'all',
+            ownerId: '',
+            buyDay: Boolean(item.buyDay),
+            checked: false,
+            checks: {
+              m_po: Boolean(item.poChecked),
+              m_kit: Boolean(item.kitChecked)
+            }
+          };
+        }
+        if (legacyOwner === 'Po' || legacyOwner === 'Kit') {
+          const matched = members.find(m => m.name === legacyOwner);
+          return {
+            id: item.id,
+            category: item.category,
+            name: item.name,
+            note: item.note || '',
+            ownerType: matched ? 'member' : 'shared',
+            ownerId: matched ? matched.id : '',
+            buyDay: Boolean(item.buyDay),
+            checked: Boolean(item.checked),
+            checks: {}
+          };
+        }
+        return {
+          id: item.id,
+          category: item.category,
+          name: item.name,
+          note: item.note || '',
+          ownerType: 'shared',
+          ownerId: '',
+          buyDay: Boolean(item.buyDay),
+          checked: Boolean(item.checked),
+          checks: {}
+        };
+      });
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return structuredClone(fallback);
+    }
+
+    function saveAll() {
+      localStorage.setItem(META_KEY, JSON.stringify(meta));
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+      localStorage.setItem(MEMBERS_KEY, JSON.stringify(members));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function saveCollapsed() {
+      localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsedCategories));
+    }
+
+    function isItemDone(item) {
+      if (item.ownerType === 'all') {
+        return members.length > 0 && members.every(m => Boolean(item.checks && item.checks[m.id]));
+      }
+      return Boolean(item.checked);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMeta() {
+      document.getElementById('appTitle').textContent = meta.title || DEFAULT_META.title;
+      document.getElementById('appSubtitle').textContent = meta.subtitle || '';
+      document.title = `${meta.title || DEFAULT_META.title}`;
+    }
+
+    function renderCategoryDropdowns() {
+      const filterSel = document.getElementById('categoryFilter');
+      const prevFilter = activeCategoryFilter;
+      filterSel.innerHTML = `<option value="all">全部分類 (${categories.length})</option>` +
+        categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      if (prevFilter !== 'all' && !categories.some(c => c.id === prevFilter)) {
+        activeCategoryFilter = 'all';
+      }
+      filterSel.value = activeCategoryFilter;
+
+      const modalSel = document.getElementById('inputCategory');
+      modalSel.innerHTML = categories
+        .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`)
+        .join('');
+    }
+
+    function renderProgress() {
+      const total = items.length;
+      const done = items.filter(isItemDone).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('progressText').textContent = `${done} / ${total} 已準備`;
+      document.getElementById('progressPct').textContent = `${pct}%`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      const memberStatsHtml = members.map(m => {
+        const mItems = items.filter(i => i.ownerType === 'all' || (i.ownerType === 'member' && i.ownerId === m.id));
+        const mDone = mItems.filter(i => i.ownerType === 'all' ? Boolean(i.checks && i.checks[m.id]) : Boolean(i.checked)).length;
+        return `<span class="stat-pill mono-num" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">${escapeHtml(m.name)} ${mDone}/${mItems.length}</span>`;
+      }).join('');
+
+      const buyRemaining = items.filter(i => i.buyDay && !isItemDone(i)).length;
+
+      document.getElementById('camperStats').innerHTML = `
+        ${memberStatsHtml}
+        ${buyRemaining > 0
+          ? `<span class="stat-pill stat-buy mono-num">${UI_ICONS.cart} 當日買尚欠 ${buyRemaining} 項</span>`
+          : `<span class="stat-pill stat-po mono-num">${UI_ICONS.cart} 當日買已齊</span>`}
+        ${total > 0 && done === total
+          ? `<span class="stat-pill stat-po">${UI_ICONS.check} 全部裝備已齊備</span>`
+          : ''}
+      `;
+    }
+
+    function renderFilters() {
+      const basePool = activeCategoryFilter === 'all'
+        ? items
+        : items.filter(i => i.category === activeCategoryFilter);
+
+      const defs = [
+        { key: 'all', label: '全部', count: basePool.length },
+        ...members.map(m => ({
+          key: `member:${m.id}`,
+          label: m.name,
+          count: basePool.filter(i => i.ownerType === 'all' || (i.ownerType === 'member' && i.ownerId === m.id)).length
+        })),
+        { key: 'allMembers', label: '每人必帶', count: basePool.filter(i => i.ownerType === 'all').length },
+        { key: 'shared', label: '共用', count: basePool.filter(i => i.ownerType === 'shared').length },
+        { key: 'buyDay', label: '當日買', count: basePool.filter(i => i.buyDay).length },
+        { key: 'pending', label: '未完成', count: basePool.filter(i => !isItemDone(i)).length }
+      ];
+
+      document.getElementById('filterRow').innerHTML = defs.map(f => `
+        <button class="filter-chip ${activeFilter === f.key ? 'active' : ''}" data-filter="${escapeHtml(f.key)}" aria-pressed="${activeFilter === f.key}">
+          ${f.key === 'buyDay' ? UI_ICONS.cart : ''}
+          <span>${escapeHtml(f.label)}</span>
+          <span class="filter-count mono-num">${f.count}</span>
+        </button>
+      `).join('');
+    }
+
+    function matchesFilter(item) {
+      if (activeCategoryFilter !== 'all' && item.category !== activeCategoryFilter) {
+        return false;
+      }
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const catObj = categories.find(c => c.id === item.category);
+        const catName = catObj ? catObj.name : item.category;
+        const hay = `${item.name} ${item.note || ''} ${catName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (activeFilter.startsWith('member:')) {
+        const mId = activeFilter.slice(7);
+        return item.ownerType === 'all' || (item.ownerType === 'member' && item.ownerId === mId);
+      }
+      switch (activeFilter) {
+        case 'allMembers': return item.ownerType === 'all';
+        case 'shared': return item.ownerType === 'shared';
+        case 'buyDay': return item.buyDay;
+        case 'pending': return !isItemDone(item);
+        default: return true;
+      }
+    }
+
+    function ownerBadgeHtml(item) {
+      if (item.ownerType === 'all') return `<span class="pill pill-both">每人必帶</span>`;
+      if (item.ownerType === 'member') {
+        const m = members.find(x => x.id === item.ownerId);
+        if (m) {
+          return `<span class="pill" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">${escapeHtml(m.name)}</span>`;
+        }
+      }
+      return `<span class="pill pill-shared">共用</span>`;
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoriesList');
+      const visibleCats = activeCategoryFilter === 'all'
+        ? categories
+        : categories.filter(c => c.id === activeCategoryFilter);
+
+      const isFiltering = Boolean(searchQuery) || activeFilter !== 'all';
+
+      const cardsHtml = visibleCats.map(cat => {
+        const allCatItems = items.filter(i => i.category === cat.id);
+        const catItems = allCatItems
+          .filter(matchesFilter)
+          .sort((a, b) => Number(isItemDone(a)) - Number(isItemDone(b)));
+
+        if (isFiltering && catItems.length === 0) return '';
+
+        const catDone = allCatItems.filter(isItemDone).length;
+        const isCollapsed = Boolean(collapsedCategories[cat.id]) && !searchQuery;
+
+        const rowsHtml = catItems.length === 0
+          ? `<div class="cat-empty-row">
+              <span>此分類暫時未有裝備</span>
+              <button class="text-btn" data-action="add-in-cat" data-cat="${escapeHtml(cat.id)}">${UI_ICONS.plus} 新增項目</button>
+            </div>`
+          : catItems.map(item => {
+              const done = isItemDone(item);
+              const buyBadge = item.buyDay ? `<span class="pill pill-buy">${UI_ICONS.cart} 當日買</span>` : '';
+
+              if (item.ownerType === 'all') {
+                const memberBtnsHtml = members.map(m => {
+                  const isChecked = Boolean(item.checks && item.checks[m.id]);
+                  const activeStyle = isChecked
+                    ? `style="--m-bg:var(--m-${m.color}-bg);--m-text:var(--m-${m.color}-text);--m-dot:var(--m-${m.color}-dot);"`
+                    : '';
+                  return `
+                    <button class="member-toggle ${isChecked ? 'checked-member' : ''}" ${activeStyle} data-action="toggle-member" data-id="${item.id}" data-member-id="${escapeHtml(m.id)}" aria-pressed="${isChecked}">
+                      ${isChecked ? UI_ICONS.check : UI_ICONS.circle} ${escapeHtml(m.name)}
+                    </button>
+                  `;
+                }).join('');
+
+                return `
+                  <div class="item-row ${done ? 'done' : ''}" data-id="${item.id}">
+                    <div class="both-icon-slot" title="每人必帶">${UI_ICONS.users}</div>
+                    <div class="item-content">
+                      <div class="item-name">${escapeHtml(item.name)}</div>
+                      ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
+                      <div class="badges-row">
+                        ${ownerBadgeHtml(item)}
+                        ${buyBadge}
+                      </div>
+                      <div class="dual-checks">${memberBtnsHtml}</div>
+                    </div>
+                    <div class="row-actions">
+                      <button class="row-action-btn" data-action="edit" data-id="${item.id}" aria-label="編輯">${UI_ICONS.edit}</button>
+                    </div>
+                  </div>
+                `;
+              }
+
+              return `
+                <div class="item-row ${done ? 'done' : ''}" data-id="${item.id}">
+                  <button class="check-hit" data-action="toggle" data-id="${item.id}" aria-label="標記完成">
+                    <span class="checkbox-box">${done ? UI_ICONS.check : ''}</span>
+                  </button>
+                  <div class="item-content">
+                    <div class="item-name">${escapeHtml(item.name)}</div>
+                    ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
+                    <div class="badges-row">
+                      ${ownerBadgeHtml(item)}
+                      ${buyBadge}
+                    </div>
+                  </div>
+                  <div class="row-actions">
+                    <button class="row-action-btn" data-action="edit" data-id="${item.id}" aria-label="編輯">${UI_ICONS.edit}</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <section class="category-card ${isCollapsed ? 'collapsed' : ''}" data-category="${escapeHtml(cat.id)}">
+            <div class="category-header">
+              <button class="category-toggle-area" data-action="accordion" data-cat="${escapeHtml(cat.id)}" aria-expanded="${!isCollapsed}">
+                <span class="cat-icon-box">${renderCategorySvg(cat.icon, 18)}</span>
+                <span class="category-title">${escapeHtml(cat.name)}</span>
+                <span class="category-badge mono-num ${allCatItems.length > 0 && catDone === allCatItems.length ? 'complete' : ''}">${catDone}/${allCatItems.length}</span>
+              </button>
+              <div class="category-actions">
+                <button class="cat-action-btn add-item" data-action="add-in-cat" data-cat="${escapeHtml(cat.id)}" title="新增到此分類" aria-label="新增到此分類">${UI_ICONS.plus}</button>
+                <div class="cat-more-wrap">
+                  <button class="cat-action-btn" data-action="more-cat" data-cat="${escapeHtml(cat.id)}" title="分類選項" aria-label="分類選項" aria-haspopup="true">${UI_ICONS.more}</button>
+                  <div class="cat-more-menu" role="menu">
+                    <button class="cat-more-item" role="menuitem" data-action="edit-cat" data-cat="${escapeHtml(cat.id)}">${UI_ICONS.edit} 編輯分類</button>
+                    <button class="cat-more-item danger" role="menuitem" data-action="delete-cat" data-cat="${escapeHtml(cat.id)}">${UI_ICONS.trash} 刪除分類</button>
+                  </div>
+                </div>
+                <button class="cat-action-btn" data-action="accordion" data-cat="${escapeHtml(cat.id)}" aria-expanded="${!isCollapsed}" aria-label="展開或收合">${UI_ICONS.chevron}</button>
+              </div>
+            </div>
+            <div class="category-items">${rowsHtml}</div>
+          </section>
+        `;
+      }).join('');
+
+      if (!cardsHtml.trim()) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">${UI_ICONS.inbox}</div>
+            <div>搵唔到符合條件嘅裝備</div>
+            <div style="margin-top:4px;">試下切換篩選條件，或者按右下角新增裝備</div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = cardsHtml;
+      }
+
+      updateToggleAllLabel();
+    }
+
+    function updateToggleAllLabel() {
+      const anyExpanded = categories.some(c => !collapsedCategories[c.id]);
+      document.getElementById('btnToggleAll').textContent = anyExpanded ? '全部收合' : '全部展開';
+    }
+
+    function renderAll() {
+      renderMeta();
+      renderCategoryDropdowns();
+      renderProgress();
+      renderFilters();
+      renderCategories();
+    }
+
+    // Item Modal
+    function openItemModal(item = null, presetCategoryId = null) {
+      if (categories.length === 0) {
+        showToast('請先建立至少一個分類');
+        openCategoryModal(null);
+        return;
+      }
+      renderCategoryDropdowns();
+      document.getElementById('itemModalTitle').textContent = item ? '編輯裝備' : '新增裝備';
+      document.getElementById('editItemId').value = item ? item.id : '';
+      document.getElementById('inputName').value = item ? item.name : '';
+      document.getElementById('inputCategory').value = item
+        ? item.category
+        : (presetCategoryId || (activeCategoryFilter !== 'all' ? activeCategoryFilter : categories[0].id));
+      document.getElementById('inputNote').value = item ? (item.note || '') : '';
+      document.getElementById('inputBuyDay').checked = item ? Boolean(item.buyDay) : false;
+
+      selectedOwnerTypeInModal = item ? item.ownerType : 'shared';
+      selectedOwnerIdInModal = item ? (item.ownerId || '') : '';
+      renderOwnerGrid();
+
+      document.getElementById('btnSaveAndNext').style.display = item ? 'none' : 'inline-flex';
+      document.getElementById('btnDeleteInModal').style.display = item ? 'inline-flex' : 'none';
+
+      document.getElementById('itemModal').classList.add('open');
+      setTimeout(() => document.getElementById('inputName').focus(), 50);
+    }
+
+    function closeItemModal() {
+      document.getElementById('itemModal').classList.remove('open');
+    }
+
+    // Category Modal
+    function renderIconPicker() {
+      document.getElementById('iconPickerGrid').innerHTML = Object.keys(ICON_PATHS).map(key => `
+        <button type="button" class="icon-pick-btn ${selectedIconInCatModal === key ? 'selected' : ''}" data-icon="${key}" aria-label="${key}">
+          ${renderCategorySvg(key, 18)}
+        </button>
+      `).join('');
+    }
+
+    function openCategoryModal(cat = null) {
+      document.getElementById('catModalTitle').textContent = cat ? '編輯分類' : '新增分類';
+      document.getElementById('editCatId').value = cat ? cat.id : '';
+      document.getElementById('inputCatName').value = cat ? cat.name : '';
+      selectedIconInCatModal = cat ? cat.icon : 'backpack';
+      renderIconPicker();
+      document.getElementById('categoryModal').classList.add('open');
+      setTimeout(() => document.getElementById('inputCatName').focus(), 50);
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').classList.remove('open');
+    }
+
+    // Title Modal
+    function openTitleModal() {
+      document.getElementById('inputTitle').value = meta.title || '';
+      document.getElementById('inputSubtitle').value = meta.subtitle || '';
+      document.getElementById('titleModal').classList.add('open');
+      setTimeout(() => document.getElementById('inputTitle').focus(), 50);
+    }
+
+    function closeTitleModal() {
+      document.getElementById('titleModal').classList.remove('open');
+    }
+
+    // Event Listeners
+    document.getElementById('btnEditTitle').addEventListener('click', openTitleModal);
+    document.getElementById('btnCloseTitleModal').addEventListener('click', closeTitleModal);
+    document.getElementById('btnCancelTitleModal').addEventListener('click', closeTitleModal);
+    document.getElementById('titleModal').addEventListener('click', e => {
+      if (e.target.id === 'titleModal') closeTitleModal();
+    });
+
+    document.getElementById('titleForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('inputTitle').value.trim();
+      if (!title) return;
+      meta.title = title;
+      meta.subtitle = document.getElementById('inputSubtitle').value.trim();
+      saveAll();
+      closeTitleModal();
+      renderMeta();
+      showToast('已更新標題');
+    });
+
+    document.getElementById('categoryFilter').addEventListener('change', e => {
+      activeCategoryFilter = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterRow').addEventListener('click', e => {
+      const chip = e.target.closest('.filter-chip');
+      if (!chip) return;
+      activeFilter = chip.dataset.filter;
+      renderAll();
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    searchInput.addEventListener('input', e => {
+      searchQuery = e.target.value.trim();
+      searchClear.classList.toggle('visible', searchQuery.length > 0);
+      renderCategories();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      searchClear.classList.remove('visible');
+      renderCategories();
+    });
+
+    document.getElementById('btnToggleAll').addEventListener('click', () => {
+      const anyExpanded = categories.some(c => !collapsedCategories[c.id]);
+      categories.forEach(c => { collapsedCategories[c.id] = anyExpanded; });
+      saveCollapsed();
+      renderCategories();
+    });
+
+    document.getElementById('btnAddCategory').addEventListener('click', () => openCategoryModal(null));
+    document.getElementById('btnCloseCatModal').addEventListener('click', closeCategoryModal);
+    document.getElementById('btnCancelCatModal').addEventListener('click', closeCategoryModal);
+    document.getElementById('categoryModal').addEventListener('click', e => {
+      if (e.target.id === 'categoryModal') closeCategoryModal();
+    });
+
+    document.getElementById('iconPickerGrid').addEventListener('click', e => {
+      const btn = e.target.closest('.icon-pick-btn');
+      if (!btn) return;
+      selectedIconInCatModal = btn.dataset.icon;
+      renderIconPicker();
+    });
+
+    document.getElementById('categoryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const catId = document.getElementById('editCatId').value;
+      const name = document.getElementById('inputCatName').value.trim();
+      if (!name) return;
+
+      if (catId) {
+        const cat = categories.find(c => c.id === catId);
+        if (cat) {
+          cat.name = name;
+          cat.icon = selectedIconInCatModal;
+        }
+        showToast('已更新分類');
+      } else {
+        const newId = 'cat_' + Date.now();
+        categories.push({ id: newId, name, icon: selectedIconInCatModal });
+        collapsedCategories[newId] = false;
+        saveCollapsed();
+        showToast('已新增分類');
+      }
+
+      saveAll();
+      closeCategoryModal();
+      renderAll();
+    });
+
+    document.getElementById('categoriesList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === 'more-cat') {
+        e.stopPropagation();
+        const wrap = btn.closest('.cat-more-wrap');
+        const menu = wrap && wrap.querySelector('.cat-more-menu');
+        const wasOpen = menu && menu.classList.contains('open');
+        document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
+        if (menu && !wasOpen) menu.classList.add('open');
+        return;
+      }
+
+      if (action === 'accordion') {
+        const catId = btn.dataset.cat;
+        collapsedCategories[catId] = !collapsedCategories[catId];
+        saveCollapsed();
+        renderCategories();
+        return;
+      }
+
+      if (action === 'add-in-cat') {
+        openItemModal(null, btn.dataset.cat);
+        return;
+      }
+
+      if (action === 'edit-cat') {
+        const cat = categories.find(c => c.id === btn.dataset.cat);
+        if (cat) openCategoryModal(cat);
+        return;
+      }
+
+      if (action === 'delete-cat') {
+        const cat = categories.find(c => c.id === btn.dataset.cat);
+        if (!cat) return;
+        const count = items.filter(i => i.category === cat.id).length;
+        const msg = count > 0
+          ? `確定要刪除「${cat.name}」分類及其下全部 ${count} 項裝備嗎？`
+          : `確定要刪除「${cat.name}」分類嗎？`;
+        if (confirm(msg)) {
+          categories = categories.filter(c => c.id !== cat.id);
+          items = items.filter(i => i.category !== cat.id);
+          if (activeCategoryFilter === cat.id) activeCategoryFilter = 'all';
+          saveAll();
+          renderAll();
+          showToast('已刪除分類');
+        }
+        return;
+      }
+
+      const id = btn.dataset.id;
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      if (action === 'toggle') {
+        item.checked = !item.checked;
+        saveAll();
+        renderAll();
+      } else if (action === 'toggle-member') {
+        const mId = btn.dataset.memberId;
+        if (!item.checks || typeof item.checks !== 'object') item.checks = {};
+        item.checks[mId] = !item.checks[mId];
+        saveAll();
+        renderAll();
+      } else if (action === 'edit') {
+        openItemModal(item);
+      } else if (action === 'delete') {
+        if (confirm(`確定要刪除「${item.name}」嗎？`)) {
+          items = items.filter(i => i.id !== id);
+          saveAll();
+          renderAll();
+          showToast('已刪除裝備');
+        }
+      }
+    });
+
+    function renderOwnerGrid() {
+      const grid = document.getElementById('ownerGrid');
+      const btns = [
+        ...members.map(m => ({
+          type: 'member',
+          id: m.id,
+          label: `${m.name} 負責`
+        })),
+        { type: 'all', id: '', label: '每人必帶 (All)' },
+        { type: 'shared', id: '', label: '共用（帶一份）' }
+      ];
+      grid.innerHTML = btns.map(b => {
+        const isSel = selectedOwnerTypeInModal === b.type && (b.type !== 'member' || selectedOwnerIdInModal === b.id);
+        return `<button type="button" class="owner-option ${isSel ? 'selected' : ''}" data-owner-type="${b.type}" data-owner-id="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`;
+      }).join('');
+    }
+
+    document.getElementById('ownerGrid').addEventListener('click', e => {
+      const btn = e.target.closest('.owner-option');
+      if (!btn) return;
+      selectedOwnerTypeInModal = btn.dataset.ownerType;
+      selectedOwnerIdInModal = btn.dataset.ownerId || '';
+      renderOwnerGrid();
+    });
+
+    document.getElementById('btnAdd').addEventListener('click', () => openItemModal(null));
+    document.getElementById('btnCloseItemModal').addEventListener('click', closeItemModal);
+    document.getElementById('btnCancelItemModal').addEventListener('click', closeItemModal);
+    document.getElementById('itemModal').addEventListener('click', e => {
+      if (e.target.id === 'itemModal') closeItemModal();
+    });
+
+    function saveItemFromModal(keepOpen = false) {
+      const id = document.getElementById('editItemId').value;
+      const name = document.getElementById('inputName').value.trim();
+      if (!name) {
+        document.getElementById('inputName').reportValidity();
+        return;
+      }
+      const category = document.getElementById('inputCategory').value;
+      const note = document.getElementById('inputNote').value.trim();
+      const buyDay = document.getElementById('inputBuyDay').checked;
+
+      if (id) {
+        const item = items.find(i => i.id === id);
+        if (item) {
+          item.name = name;
+          item.category = category;
+          item.note = note;
+          item.ownerType = selectedOwnerTypeInModal;
+          item.ownerId = selectedOwnerTypeInModal === 'member' ? selectedOwnerIdInModal : '';
+          item.buyDay = buyDay;
+          if (!item.checks) item.checks = {};
+        }
+        showToast('已更新裝備');
+      } else {
+        items.push({
+          id: 'i_' + Date.now(),
+          category,
+          name,
+          note,
+          ownerType: selectedOwnerTypeInModal,
+          ownerId: selectedOwnerTypeInModal === 'member' ? selectedOwnerIdInModal : '',
+          buyDay,
+          checked: false,
+          checks: {}
+        });
+        collapsedCategories[category] = false;
+        saveCollapsed();
+        showToast('已新增裝備');
+      }
+
+      saveAll();
+      renderAll();
+
+      if (keepOpen && !id) {
+        document.getElementById('inputName').value = '';
+        document.getElementById('inputNote').value = '';
+        document.getElementById('inputBuyDay').checked = false;
+        document.getElementById('inputName').focus();
+      } else {
+        closeItemModal();
+      }
+    }
+
+    document.getElementById('itemForm').addEventListener('submit', e => {
+      e.preventDefault();
+      saveItemFromModal(false);
+    });
+
+    document.getElementById('btnSaveAndNext').addEventListener('click', () => {
+      saveItemFromModal(true);
+    });
+
+    document.getElementById('btnDeleteInModal').addEventListener('click', () => {
+      const id = document.getElementById('editItemId').value;
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      if (confirm(`確定要刪除「${item.name}」嗎？`)) {
+        items = items.filter(i => i.id !== id);
+        saveAll();
+        closeItemModal();
+        renderAll();
+        showToast('已刪除裝備');
+      }
+    });
+
+    // Members Modal CRUD
+    function renderMemberColorPicker() {
+      document.getElementById('memberColorPicker').innerHTML = MEMBER_COLORS.map(c => `
+        <button type="button" class="color-dot-btn ${selectedMemberColor === c ? 'selected' : ''}" data-color="${c}" style="background:var(--m-${c}-dot);" aria-label="${c}">
+          ${selectedMemberColor === c ? `<span style="color:#fff;">${UI_ICONS.check}</span>` : ''}
+        </button>
+      `).join('');
+    }
+
+    function renderMembersList() {
+      document.getElementById('membersList').innerHTML = members.map(m => `
+        <div class="member-list-item">
+          <span class="member-badge-preview" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">
+            ${escapeHtml(m.name)}
+          </span>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="row-action-btn" data-member-action="edit" data-id="${escapeHtml(m.id)}" aria-label="編輯成員">${UI_ICONS.edit}</button>
+            <button type="button" class="row-action-btn delete" data-member-action="delete" data-id="${escapeHtml(m.id)}" aria-label="刪除成員">${UI_ICONS.trash}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resetMemberForm() {
+      document.getElementById('editMemberId').value = '';
+      document.getElementById('inputMemberName').value = '';
+      document.getElementById('memberFormLabel').textContent = '新增成員';
+      document.getElementById('btnSaveMember').textContent = '新增成員';
+      document.getElementById('btnCancelMemberEdit').style.display = 'none';
+      selectedMemberColor = MEMBER_COLORS[members.length % MEMBER_COLORS.length];
+      renderMemberColorPicker();
+    }
+
+    function openMembersModal() {
+      renderMembersList();
+      resetMemberForm();
+      document.getElementById('membersModal').classList.add('open');
+    }
+
+    function closeMembersModal() {
+      document.getElementById('membersModal').classList.remove('open');
+    }
+
+    document.getElementById('btnManageMembers').addEventListener('click', openMembersModal);
+    document.getElementById('btnCloseMembersModal').addEventListener('click', closeMembersModal);
+    document.getElementById('btnCancelMemberEdit').addEventListener('click', resetMemberForm);
+    document.getElementById('membersModal').addEventListener('click', e => {
+      if (e.target.id === 'membersModal') closeMembersModal();
+    });
+
+    document.getElementById('memberColorPicker').addEventListener('click', e => {
+      const btn = e.target.closest('.color-dot-btn');
+      if (!btn) return;
+      selectedMemberColor = btn.dataset.color;
+      renderMemberColorPicker();
+    });
+
+    document.getElementById('membersList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-member-action]');
+      if (!btn) return;
+      const mId = btn.dataset.id;
+      const m = members.find(x => x.id === mId);
+      if (!m) return;
+
+      if (btn.dataset.memberAction === 'edit') {
+        document.getElementById('editMemberId').value = m.id;
+        document.getElementById('inputMemberName').value = m.name;
+        document.getElementById('memberFormLabel').textContent = `編輯「${m.name}」`;
+        document.getElementById('btnSaveMember').textContent = '儲存變更';
+        document.getElementById('btnCancelMemberEdit').style.display = 'inline-flex';
+        selectedMemberColor = m.color || 'pine';
+        renderMemberColorPicker();
+      } else if (btn.dataset.memberAction === 'delete') {
+        if (members.length <= 1) {
+          showToast('至少需要保留 1 位成員');
+          return;
+        }
+        const assignedCount = items.filter(i => i.ownerType === 'member' && i.ownerId === m.id).length;
+        const msg = assignedCount > 0
+          ? `確定要刪除成員「${m.name}」嗎？其單獨負責的 ${assignedCount} 項裝備將自動轉為「共用」。`
+          : `確定要刪除成員「${m.name}」嗎？`;
+        if (confirm(msg)) {
+          members = members.filter(x => x.id !== m.id);
+          items.forEach(i => {
+            if (i.ownerType === 'member' && i.ownerId === m.id) {
+              i.ownerType = 'shared';
+              i.ownerId = '';
+            }
+          });
+          if (activeFilter === `member:${m.id}`) activeFilter = 'all';
+          saveAll();
+          renderMembersList();
+          resetMemberForm();
+          renderAll();
+          showToast('已刪除成員');
+        }
+      }
+    });
+
+    document.getElementById('memberForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const mId = document.getElementById('editMemberId').value;
+      const name = document.getElementById('inputMemberName').value.trim();
+      if (!name) return;
+
+      if (mId) {
+        const m = members.find(x => x.id === mId);
+        if (m) {
+          m.name = name;
+          m.color = selectedMemberColor;
+        }
+        showToast('已更新成員');
+      } else {
+        members.push({
+          id: 'm_' + Date.now(),
+          name,
+          color: selectedMemberColor
+        });
+        showToast('已新增成員');
+      }
+      saveAll();
+      renderMembersList();
+      resetMemberForm();
+      renderAll();
+    });
+
+    // Settings Menu
+    function closeSettingsMenu() {
+      const menu = document.getElementById('settingsMenu');
+      const btn = document.getElementById('btnSettingsMenu');
+      menu.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.getElementById('btnSettingsMenu').addEventListener('click', e => {
+      e.stopPropagation();
+      const menu = document.getElementById('settingsMenu');
+      const isOpen = menu.classList.contains('open');
+      document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
+      if (isOpen) {
+        closeSettingsMenu();
+      } else {
+        menu.classList.add('open');
+        e.currentTarget.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    document.getElementById('settingsMenu').addEventListener('click', () => {
+      closeSettingsMenu();
+    });
+
+    // Clear all checks (keep custom items/categories/members)
+    document.getElementById('btnClearChecks').addEventListener('click', () => {
+      if (confirm('確定要清空所有勾選狀態（保留自訂分類、成員及裝備）嗎？')) {
+        items.forEach(i => {
+          i.checked = false;
+          i.checks = {};
+        });
+        saveAll();
+        renderAll();
+        showToast('已清空所有勾選狀態');
+      }
+    });
+
+    // Copy pending / buyDay checklist for WhatsApp
+    function formatPendingSummary() {
+      const pending = items.filter(i => !isItemDone(i));
+      if (pending.length === 0) {
+        return `${meta.title || 'Camping Checklist'}\n全部裝備已齊備！`;
+      }
+
+      const lines = [`${meta.title || 'Camping Checklist'}（未完成清單：${pending.length} 項）`];
+      if (meta.subtitle) lines.push(meta.subtitle);
+
+      const buyDayPending = pending.filter(i => i.buyDay);
+      if (buyDayPending.length > 0) {
+        lines.push('', '【當日買】');
+        buyDayPending.forEach(i => {
+          const noteStr = i.note ? ` (${i.note})` : '';
+          lines.push(`- ${i.name}${noteStr}`);
+        });
+      }
+
+      categories.forEach(cat => {
+        const catPending = pending.filter(i => i.category === cat.id);
+        if (catPending.length === 0) return;
+        lines.push('', `【${cat.name}】`);
+        catPending.forEach(i => {
+          const noteStr = i.note ? ` (${i.note})` : '';
+          const buyTag = i.buyDay ? ' [當日買]' : '';
+          let ownerTag = '';
+          if (i.ownerType === 'all') {
+            const missing = members.filter(m => !(i.checks && i.checks[m.id])).map(m => m.name);
+            ownerTag = ` [欠: ${missing.join(', ')}]`;
+          } else if (i.ownerType === 'member') {
+            const m = members.find(x => x.id === i.ownerId);
+            if (m) ownerTag = ` [${m.name}]`;
+          } else {
+            ownerTag = ' [共用]';
+          }
+          lines.push(`- ${i.name}${noteStr}${ownerTag}${buyTag}`);
+        });
+      });
+
+      return lines.join('\n');
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {}
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    document.getElementById('btnCopySummary').addEventListener('click', async () => {
+      const text = formatPendingSummary();
+      const ok = await copyTextToClipboard(text);
+      showToast(ok ? '已複製未完成清單到剪貼簿' : '複製失敗，請手動重試');
+    });
+
+    // Export / Import / Reset
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const payload = { meta, categories, members, items };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `camping-checklist-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份');
+    });
+
+    document.getElementById('btnImport').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed)) {
+            items = migrateItems(parsed);
+          } else if (parsed && Array.isArray(parsed.items)) {
+            if (parsed.meta) meta = parsed.meta;
+            if (Array.isArray(parsed.categories)) categories = parsed.categories;
+            if (Array.isArray(parsed.members) && parsed.members.length > 0) members = parsed.members;
+            items = migrateItems(parsed.items);
+          } else {
+            throw new Error('Invalid');
+          }
+          saveAll();
+          renderAll();
+          showToast('已成功匯入清單');
+        } catch {
+          alert('匯入失敗：請選擇有效的 JSON 備份檔案。');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (confirm('確定要重設為預設清單（並還原標題、分類、成員及清空所有勾選狀態）嗎？')) {
+        meta = structuredClone(DEFAULT_META);
+        categories = structuredClone(DEFAULT_CATEGORIES);
+        members = structuredClone(DEFAULT_MEMBERS);
+        items = migrateItems(structuredClone(DEFAULT_ITEMS));
+        collapsedCategories = {};
+        activeFilter = 'all';
+        activeCategoryFilter = 'all';
+        saveAll();
+        saveCollapsed();
+        renderAll();
+        showToast('已重設為預設清單');
+      }
+    });
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.cat-more-wrap')) {
+        document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
+      }
+      if (!e.target.closest('.settings-wrap')) {
+        closeSettingsMenu();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeItemModal();
+        closeCategoryModal();
+        closeTitleModal();
+        closeMembersModal();
+        closeSettingsMenu();
+        document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
