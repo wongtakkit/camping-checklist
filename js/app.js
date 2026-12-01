@@ -176,12 +176,52 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (modalStack.length > 0) {
       const topId = modalStack[modalStack.length - 1].id;
+      if (topId === 'confirmModal' && typeof confirmResolver === 'function') {
+        resolveConfirm(false);
+        return;
+      }
       closeModalEl(topId);
       return;
     }
     closeSettingsMenu();
-    document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
+    closeAllCatMenus();
   }
+});
+
+function closeAllCatMenus() {
+  document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
+  document.querySelectorAll('[data-action="more-cat"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+
+// Custom Confirm / Alert Sheet (#13)
+let confirmResolver = null;
+function resolveConfirm(result) {
+  closeModalEl('confirmModal');
+  if (typeof confirmResolver === 'function') {
+    const fn = confirmResolver;
+    confirmResolver = null;
+    fn(result);
+  }
+}
+
+function showConfirmDialog({ title = '確認操作', message = '', confirmLabel = '確定', isDanger = false, showCancel = true } = {}) {
+  return new Promise(resolve => {
+    confirmResolver = resolve;
+    document.getElementById('confirmModalTitle').textContent = title;
+    document.getElementById('confirmModalMsg').textContent = message;
+    const okBtn = document.getElementById('btnConfirmOk');
+    const cancelBtn = document.getElementById('btnConfirmCancel');
+    okBtn.textContent = confirmLabel;
+    okBtn.style.background = isDanger ? '#BE123C' : 'var(--pine-deep)';
+    cancelBtn.style.display = showCancel ? 'inline-flex' : 'none';
+    openModalEl('confirmModal', showCancel ? '#btnConfirmCancel' : '#btnConfirmOk');
+  });
+}
+
+document.getElementById('btnConfirmOk').addEventListener('click', () => resolveConfirm(true));
+document.getElementById('btnConfirmCancel').addEventListener('click', () => resolveConfirm(false));
+document.getElementById('confirmModal').addEventListener('click', e => {
+  if (e.target.id === 'confirmModal') resolveConfirm(false);
 });
 
 // Item Modal
@@ -483,6 +523,7 @@ function downloadBackupJson(prefix = 'camping-checklist') {
 
 // Event Listeners
 document.getElementById('btnEditTitle').addEventListener('click', openTitleModal);
+document.getElementById('btnEditTitleIcon').addEventListener('click', openTitleModal);
 document.getElementById('btnCloseTitleModal').addEventListener('click', () => closeModalEl('titleModal'));
 document.getElementById('btnCancelTitleModal').addEventListener('click', () => closeModalEl('titleModal'));
 document.getElementById('titleModal').addEventListener('click', e => {
@@ -605,7 +646,7 @@ document.getElementById('categoryForm').addEventListener('submit', e => {
   renderAll(state);
 });
 
-document.getElementById('categoriesList').addEventListener('click', e => {
+document.getElementById('categoriesList').addEventListener('click', async e => {
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
   const action = btn.dataset.action;
@@ -628,8 +669,11 @@ document.getElementById('categoriesList').addEventListener('click', e => {
     const wrap = btn.closest('.cat-more-wrap');
     const menu = wrap && wrap.querySelector('.cat-more-menu');
     const wasOpen = menu && menu.classList.contains('open');
-    document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
-    if (menu && !wasOpen) menu.classList.add('open');
+    closeAllCatMenus();
+    if (menu && !wasOpen) {
+      menu.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
     return;
   }
 
@@ -647,19 +691,21 @@ document.getElementById('categoriesList').addEventListener('click', e => {
   }
 
   if (action === 'edit-cat') {
+    closeAllCatMenus();
     const cat = state.categories.find(c => c.id === btn.dataset.cat);
     if (cat) openCategoryModal(cat);
     return;
   }
 
   if (action === 'delete-cat') {
+    closeAllCatMenus();
     const cat = state.categories.find(c => c.id === btn.dataset.cat);
     if (!cat) return;
     const count = state.items.filter(i => i.category === cat.id).length;
     const msg = count > 0
-      ? `確定要刪除「${cat.name}」分類及其下全部 ${count} 項裝備嗎？`
+      ? `確定要刪除「${cat.name}」分類及其下全部 ${count} 項裝備嗎？此操作無法復原。`
       : `確定要刪除「${cat.name}」分類嗎？`;
-    if (confirm(msg)) {
+    if (await showConfirmDialog({ title: '刪除分類', message: msg, confirmLabel: '刪除分類', isDanger: true })) {
       state.categories = state.categories.filter(c => c.id !== cat.id);
       state.items = state.items.filter(i => i.category !== cat.id);
       if (state.activeCategoryFilter === cat.id) state.activeCategoryFilter = 'all';
@@ -716,11 +762,11 @@ document.getElementById('btnSaveAndNext').addEventListener('click', () => {
   saveItemFromModal(true);
 });
 
-document.getElementById('btnDeleteInModal').addEventListener('click', () => {
+document.getElementById('btnDeleteInModal').addEventListener('click', async () => {
   const id = document.getElementById('editItemId').value;
   const item = state.items.find(i => i.id === id);
   if (!item) return;
-  if (confirm(`確定要刪除「${item.name}」嗎？`)) {
+  if (await showConfirmDialog({ title: '刪除裝備', message: `確定要刪除「${item.name}」嗎？`, confirmLabel: '刪除', isDanger: true })) {
     state.items = state.items.filter(i => i.id !== id);
     if (saveAndNotify()) showToast('已刪除裝備');
     closeModalEl('itemModal');
@@ -742,7 +788,7 @@ document.getElementById('memberColorPicker').addEventListener('click', e => {
   renderMemberColorPicker();
 });
 
-document.getElementById('membersList').addEventListener('click', e => {
+document.getElementById('membersList').addEventListener('click', async e => {
   const btn = e.target.closest('[data-member-action]');
   if (!btn) return;
   const mId = btn.dataset.id;
@@ -775,7 +821,7 @@ document.getElementById('membersList').addEventListener('click', e => {
       box.style.display = 'block';
       return;
     }
-    if (confirm(`確定要刪除成員「${m.name}」嗎？`)) {
+    if (await showConfirmDialog({ title: '刪除成員', message: `確定要刪除成員「${m.name}」嗎？`, confirmLabel: '刪除成員', isDanger: true })) {
       state.members = state.members.filter(x => x.id !== m.id);
       if (state.activeMemberId === m.id) state.activeMemberId = null;
       if (saveAndNotify()) showToast('已刪除成員');
@@ -845,7 +891,7 @@ document.getElementById('btnSettingsMenu').addEventListener('click', e => {
   e.stopPropagation();
   const menu = document.getElementById('settingsMenu');
   const isOpen = menu.classList.contains('open');
-  document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
+  closeAllCatMenus();
   if (isOpen) {
     closeSettingsMenu();
   } else {
@@ -858,8 +904,8 @@ document.getElementById('settingsMenu').addEventListener('click', () => {
   closeSettingsMenu();
 });
 
-document.getElementById('btnClearChecks').addEventListener('click', () => {
-  if (confirm('確定要清空所有勾選狀態（保留自訂分類、成員及裝備）嗎？')) {
+document.getElementById('btnClearChecks').addEventListener('click', async () => {
+  if (await showConfirmDialog({ title: '清空勾選狀態', message: '確定要清空所有勾選狀態嗎？\n（你的自訂分類、成員及裝備均會保留）', confirmLabel: '清空勾選', isDanger: false })) {
     state.items.forEach(i => {
       i.checked = false;
       i.checks = {};
@@ -900,7 +946,7 @@ document.getElementById('importFile').addEventListener('change', e => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = ev => {
+  reader.onload = async ev => {
     try {
       const parsed = JSON.parse(ev.target.result);
       let nextMeta = state.meta;
@@ -921,9 +967,13 @@ document.getElementById('importFile').addEventListener('change', e => {
 
       const catCount = nextCats.length;
       const itemCount = rawItems.length;
-      if (!confirm(`即將匯入 ${catCount} 個分類、${itemCount} 項裝備，並覆蓋目前清單。\n確認後會先自動為你下載一份目前資料的備份。確定要繼續嗎？`)) {
-        return;
-      }
+      const ok = await showConfirmDialog({
+        title: '匯入備份確認',
+        message: `即將匯入 ${catCount} 個分類、${itemCount} 項裝備，並覆蓋目前清單。\n確認後會先自動為你下載一份目前資料的備份。`,
+        confirmLabel: '確認匯入',
+        isDanger: false
+      });
+      if (!ok) return;
 
       downloadBackupJson('camping-checklist-auto-backup');
 
@@ -937,15 +987,27 @@ document.getElementById('importFile').addEventListener('change', e => {
       renderAll(state);
       showToast(orphanCount > 0 ? `已匯入（${orphanCount} 項已歸入「未分類」）` : '已成功匯入清單');
     } catch {
-      alert('匯入失敗：請選擇有效的 JSON 備份檔案。');
+      await showConfirmDialog({
+        title: '匯入失敗',
+        message: '無法讀取此檔案，請選擇有效的 JSON 備份檔案。',
+        confirmLabel: '知道了',
+        showCancel: false
+      });
     }
   };
   reader.readAsText(file);
   e.target.value = '';
 });
 
-document.getElementById('btnReset').addEventListener('click', () => {
-  if (confirm('確定要重設為預設清單（並還原標題、分類、成員及清空所有勾選狀態）嗎？')) {
+document.getElementById('btnReset').addEventListener('click', async () => {
+  const ok = await showConfirmDialog({
+    title: '重設為預設清單',
+    message: '確定要重設嗎？將會還原預設標題、分類、成員並清空所有自訂裝備與勾選狀態。\n確認後會先自動為你下載一份目前資料的備份。',
+    confirmLabel: '重設清單',
+    isDanger: true
+  });
+  if (ok) {
+    downloadBackupJson('camping-checklist-auto-backup');
     state.meta = structuredClone(DEFAULT_META);
     state.categories = structuredClone(DEFAULT_CATEGORIES);
     state.members = structuredClone(DEFAULT_MEMBERS);
@@ -953,6 +1015,10 @@ document.getElementById('btnReset').addEventListener('click', () => {
     state.collapsedCategories = {};
     state.activeFilter = 'all';
     state.activeCategoryFilter = 'all';
+    state.activeMemberId = null;
+    state.hideCompleted = false;
+    try { localStorage.setItem(HIDE_DONE_KEY, 'false'); } catch (e) {}
+    syncHideDoneButton();
     if (saveAndNotify()) showToast('已重設為預設清單');
     saveCollapsed(state.collapsedCategories);
     renderAll(state);
@@ -961,7 +1027,7 @@ document.getElementById('btnReset').addEventListener('click', () => {
 
 document.addEventListener('click', e => {
   if (!e.target.closest('.cat-more-wrap')) {
-    document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
+    closeAllCatMenus();
   }
   if (!e.target.closest('.settings-wrap')) {
     closeSettingsMenu();

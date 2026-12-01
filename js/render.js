@@ -56,6 +56,8 @@ export function renderProgress(state) {
   document.getElementById('progressText').textContent = `${done} / ${total} 已準備`;
   document.getElementById('progressPct').textContent = `${pct}%`;
   document.getElementById('progressFill').style.width = `${pct}%`;
+  const track = document.getElementById('progressTrack');
+  if (track) track.setAttribute('aria-valuenow', String(pct));
 
   const miniFill = document.getElementById('miniProgressFill');
   const miniText = document.getElementById('miniProgressText');
@@ -297,7 +299,7 @@ export function renderCategories(state) {
       <div class="empty-state">
         <div class="empty-state-icon">${UI_ICONS.inbox}</div>
         <div>尚未建立任何分類</div>
-        <div style="margin-top:4px;">先建立第一個分類，就可以開始整理露營裝備</div>
+        <div style="margin-top:4px;">建立第一個分類後即可開始整理裝備</div>
         <button type="button" class="empty-cta" data-action="empty-add-cat">${UI_ICONS.plus} 建立第一個分類</button>
       </div>
     `;
@@ -311,7 +313,7 @@ export function renderCategories(state) {
       <div class="empty-state">
         <div class="empty-state-icon">${UI_ICONS.inbox}</div>
         <div>清單暫時未有裝備</div>
-        <div style="margin-top:4px;">按下面按鈕新增第一項露營裝備</div>
+        <div style="margin-top:4px;">按下方按鈕新增第一項裝備</div>
         <button type="button" class="empty-cta" data-action="empty-add-item">${UI_ICONS.plus} 新增第一項裝備</button>
       </div>
     `;
@@ -359,10 +361,10 @@ export function renderCategories(state) {
           <div class="category-actions">
             <button class="cat-action-btn add-item" data-action="add-in-cat" data-cat="${escapeHtml(cat.id)}" title="新增到此分類" aria-label="新增到此分類">${UI_ICONS.plus}</button>
             <div class="cat-more-wrap">
-              <button class="cat-action-btn" data-action="more-cat" data-cat="${escapeHtml(cat.id)}" title="分類選項" aria-label="分類選項" aria-haspopup="true">${UI_ICONS.more}</button>
-              <div class="cat-more-menu" role="menu">
-                <button class="cat-more-item" role="menuitem" data-action="edit-cat" data-cat="${escapeHtml(cat.id)}">${UI_ICONS.edit} 編輯分類</button>
-                <button class="cat-more-item danger" role="menuitem" data-action="delete-cat" data-cat="${escapeHtml(cat.id)}">${UI_ICONS.trash} 刪除分類</button>
+              <button class="cat-action-btn" data-action="more-cat" data-cat="${escapeHtml(cat.id)}" title="分類選項" aria-label="分類選項" aria-expanded="false">${UI_ICONS.more}</button>
+              <div class="cat-more-menu">
+                <button type="button" class="cat-more-item" data-action="edit-cat" data-cat="${escapeHtml(cat.id)}">${UI_ICONS.edit} 編輯分類</button>
+                <button type="button" class="cat-more-item danger" data-action="delete-cat" data-cat="${escapeHtml(cat.id)}">${UI_ICONS.trash} 刪除分類</button>
               </div>
             </div>
           </div>
@@ -378,8 +380,8 @@ export function renderCategories(state) {
     container.innerHTML = `
       <div class="empty-state">
         <div class="empty-state-icon">${UI_ICONS.inbox}</div>
-        <div>搵唔到符合條件嘅裝備</div>
-        <div style="margin-top:4px;">目前搜尋或篩選條件下沒有項目</div>
+        <div>找不到符合條件的裝備</div>
+        <div style="margin-top:4px;">請嘗試調整搜尋或篩選條件</div>
         <button type="button" class="empty-cta" data-action="clear-filters">清除篩選條件</button>
       </div>
     `;

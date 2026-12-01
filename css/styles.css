@@ -32,6 +32,9 @@
   --m-ocean-bg: #EFF6FF; --m-ocean-text: #1E3A8A; --m-ocean-border: #BFDBFE; --m-ocean-dot: #2563EB;
   --m-amber-bg: #FEFCE8; --m-amber-text: #854D0E; --m-amber-border: #FDE047; --m-amber-dot: #CA8A04;
   --m-slate-bg: #F1F5F9; --m-slate-text: #334155; --m-slate-border: #CBD5E1; --m-slate-dot: #64748B;
+  --m-teal-bg: #F0FDFA; --m-teal-text: #115E59; --m-teal-border: #99F6E4; --m-teal-dot: #0D9488;
+  --m-plum-bg: #FAF5FF; --m-plum-text: #6B21A8; --m-plum-border: #E9D5FF; --m-plum-dot: #9333EA;
+  --m-rose-bg: #FFF1F2; --m-rose-text: #9F1239; --m-rose-border: #FECDD3; --m-rose-dot: #E11D48;
 
   --shared-bg: #FEFCE8;
   --shared-text: #854D0E;
@@ -53,6 +56,11 @@
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pine-deep);
+  outline-offset: 2px;
 }
 
 body {
@@ -336,9 +344,9 @@ body {
 
 .search-clear {
   position: absolute;
-  right: 6px;
-  width: 34px;
-  height: 34px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -404,7 +412,7 @@ body {
 }
 
 .text-btn {
-  height: 36px;
+  min-height: 44px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--pine-mid);
@@ -732,6 +740,10 @@ body {
   transition: all 0.15s;
 }
 
+.check-hit:active .checkbox-box {
+  transform: scale(0.92);
+}
+
 .item-row.done .checkbox-box {
   background: var(--spruce);
   border-color: var(--spruce);
@@ -884,8 +896,8 @@ body {
 }
 
 .color-dot-btn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
@@ -955,7 +967,7 @@ body {
 /* FAB */
 .fab {
   position: fixed;
-  right: 20px;
+  right: max(20px, calc((100vw - 1060px) / 2 + 20px));
   bottom: max(20px, env(safe-area-inset-bottom));
   width: 58px;
   height: 58px;
@@ -1377,10 +1389,53 @@ body {
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
-  padding: 6px 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: none;
+  background: var(--pine-deep);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.brand-edit-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.brand-edit-btn:hover {
+  background: var(--bg-mist);
+  color: var(--text-primary);
 }
 
 .qty-badge {

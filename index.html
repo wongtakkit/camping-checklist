@@ -12,55 +12,57 @@
   <div class="app-shell">
     <header class="header-sticky">
       <div class="top-bar">
-        <button class="brand-btn" id="btnEditTitle" title="點擊修改標題">
-          <div class="brand-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="brand-wrap">
+          <button type="button" class="brand-icon-btn" id="btnEditTitle" title="點擊修改標題" aria-labelledby="appTitle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 20h18L12 4 3 20z"/>
               <path d="M12 4v16"/>
               <path d="M9 20l3-5 3 5"/>
             </svg>
-          </div>
+          </button>
           <div class="brand-text">
             <div class="brand-title-row">
               <h1 class="brand-title" id="appTitle">Camping Checklist</h1>
-              <svg class="brand-edit-hint" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <button type="button" class="brand-edit-btn" id="btnEditTitleIcon" title="編輯標題" aria-label="編輯標題">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
             </div>
             <p class="brand-sub" id="appSubtitle">2日1夜冬季露營</p>
           </div>
-        </button>
+        </div>
         <div class="header-actions">
           <button class="btn-copy-label" id="btnCopySummary" title="複製當前未完成清單">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <span>複製清單</span>
           </button>
           <div class="settings-wrap">
-            <button class="icon-btn" id="btnSettingsMenu" title="設定與管理" aria-label="設定與管理" aria-haspopup="true" aria-expanded="false">
+            <button class="icon-btn" id="btnSettingsMenu" title="設定與管理" aria-label="設定與管理" aria-expanded="false" aria-controls="settingsMenu">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
-            <div class="settings-menu" id="settingsMenu" role="menu">
-              <button class="cat-more-item" role="menuitem" id="btnAddCategory">
+            <div class="settings-menu" id="settingsMenu">
+              <button type="button" class="cat-more-item" id="btnAddCategory">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
                 新增分類
               </button>
-              <button class="cat-more-item" role="menuitem" id="btnManageMembers">
+              <button type="button" class="cat-more-item" id="btnManageMembers">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 管理成員
               </button>
-              <button class="cat-more-item" role="menuitem" id="btnClearChecks">
+              <button type="button" class="cat-more-item" id="btnClearChecks">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                 只清空勾選（新旅程）
               </button>
               <div class="settings-divider"></div>
-              <button class="cat-more-item" role="menuitem" id="btnExport">
+              <button type="button" class="cat-more-item" id="btnExport">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 匯出 JSON 備份
               </button>
-              <button class="cat-more-item" role="menuitem" id="btnImport">
+              <button type="button" class="cat-more-item" id="btnImport">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 匯入 JSON
               </button>
               <div class="settings-divider"></div>
-              <button class="cat-more-item danger" role="menuitem" id="btnReset">
+              <button type="button" class="cat-more-item danger" id="btnReset">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                 重設為預設清單
               </button>
@@ -82,11 +84,11 @@
         <span class="progress-main mono-num" id="progressText">0 / 50 已準備</span>
         <span class="progress-pct mono-num" id="progressPct">0%</span>
       </div>
-      <div class="progress-track">
+      <div class="progress-track" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="準備進度">
         <div class="progress-fill" id="progressFill" style="width: 0%"></div>
       </div>
       <div class="camper-stats" id="camperStats"></div>
-      <p class="progress-hint">「每人必帶」需全部成員勾選先計入完成</p>
+      <p class="progress-hint">「每人必帶」需所有成員勾選後才計入完成</p>
     </section>
 
     <section class="controls-section">
@@ -302,7 +304,21 @@
     </div>
   </div>
 
-  <div class="toast" id="toast">
+  <!-- Confirm Modal (#13) -->
+  <div class="modal-backdrop" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMsg" inert>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmModalTitle">確認操作</h2>
+      </div>
+      <p id="confirmModalMsg" style="margin:0 0 16px; font-size:14px; line-height:1.6; color:var(--text-body); white-space:pre-line;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btnConfirmCancel">取消</button>
+        <button type="button" class="btn-primary" id="btnConfirmOk">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toastMsg"></span>
     <button type="button" class="toast-action" id="toastAction" style="display:none;"></button>
   </div>

@@ -1,4 +1,4 @@
-export const MEMBER_COLORS = ['pine', 'terracotta', 'ocean', 'amber', 'slate'];
+export const MEMBER_COLORS = ['pine', 'terracotta', 'ocean', 'amber', 'slate', 'teal', 'plum', 'rose'];
 
 export const DEFAULT_META = {
   title: 'Camping Checklist',
