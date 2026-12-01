@@ -73,6 +73,10 @@ body {
   padding-bottom: 100px;
 }
 
+body.modal-open {
+  overflow: hidden;
+}
+
 .mono-num {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
@@ -100,25 +104,6 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.brand-btn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  background: transparent;
-  border: none;
-  padding: 4px 6px 4px 0;
-  margin: 0;
-  text-align: left;
-  cursor: pointer;
-  border-radius: var(--radius-md);
-  transition: background 0.15s;
-}
-
-.brand-btn:hover {
-  background: var(--bg-mist);
 }
 
 .brand-icon {
@@ -153,12 +138,6 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.brand-edit-hint {
-  color: var(--text-muted);
-  flex-shrink: 0;
-  opacity: 0.7;
 }
 
 .brand-sub {
@@ -523,6 +502,7 @@ body {
   border-radius: var(--radius-lg);
   overflow: visible;
   position: relative;
+  scroll-margin-top: 108px;
 }
 
 .category-header {
@@ -712,6 +692,13 @@ body {
 
 .item-row.done {
   background: #FAFAFB;
+}
+
+.item-row.fading-out {
+  opacity: 0;
+  transform: translateX(12px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
 }
 
 .check-hit {
@@ -1201,66 +1188,17 @@ body {
   justify-content: center;
 }
 
-.btn-outline-primary {
-  flex: 1.5;
-  height: 48px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--pine-deep);
-  background: var(--po-bg);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--pine-deep);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.btn-danger-ghost {
-  width: 100%;
-  height: 44px;
-  margin-top: 10px;
-  border-radius: var(--radius-md);
-  border: 1px solid #FECDD3;
-  background: #FFF1F2;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  color: #BE123C;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.settings-wrap {
-  position: relative;
-}
-
-.settings-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  min-width: 224px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  box-shadow: 0 12px 28px -4px rgba(24, 24, 27, 0.16);
-  padding: 6px;
-  z-index: 45;
-  display: none;
-}
-
-.settings-menu.open {
-  display: block;
-}
-
 .settings-divider {
   height: 1px;
   background: var(--border-frost);
   margin: 4px 6px;
+}
+
+.settings-note {
+  padding: 6px 12px 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
 .btn-copy-label {
@@ -1280,6 +1218,26 @@ body {
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s, transform 0.12s;
+}
+
+@media (max-width: 420px) {
+  .btn-copy-label {
+    width: 44px;
+    padding: 0;
+  }
+  .btn-copy-label span {
+    display: none;
+  }
+}
+
+.toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.empty-sub {
+  margin-top: 4px;
 }
 
 .btn-copy-label:hover {
@@ -1368,7 +1326,7 @@ body {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  min-height: 36px;
+  min-height: 44px;
   border-radius: 999px;
   border: 1px solid transparent;
   font-family: inherit;
@@ -1405,23 +1363,9 @@ body {
   min-width: 0;
 }
 
-.brand-icon-btn {
+.brand-edit-btn {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  border: none;
-  background: var(--pine-deep);
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-
-.brand-edit-btn {
-  width: 32px;
-  height: 32px;
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -1478,6 +1422,27 @@ body {
   border-radius: var(--radius-md);
   background: #FFF7ED;
   border: 1px solid #FED7AA;
+}
+
+.transfer-msg {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #9A3412;
+}
+
+.transfer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.transfer-actions .btn-secondary,
+.transfer-actions .btn-primary {
+  height: 44px;
+}
+
+.btn-danger-solid {
+  background: #BE123C;
 }
 
 .text-btn.active-toggle {

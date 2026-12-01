@@ -260,6 +260,10 @@ export function updateItemRowInPlace(item, state, focusedMemberId = null) {
       badge.textContent = `${catDone}/${allCatItems.length}`;
       badge.classList.toggle('complete', allCatItems.length > 0 && catDone === allCatItems.length);
     }
+    const tocLink = document.querySelector(`.desktop-toc-link[href="#cat-${CSS.escape(item.category)}"] .desktop-toc-count`);
+    if (tocLink) {
+      tocLink.textContent = `${catDone}/${allCatItems.length}`;
+    }
   }
 }
 
@@ -299,7 +303,7 @@ export function renderCategories(state) {
       <div class="empty-state">
         <div class="empty-state-icon">${UI_ICONS.inbox}</div>
         <div>尚未建立任何分類</div>
-        <div style="margin-top:4px;">建立第一個分類後即可開始整理裝備</div>
+        <div class="empty-sub">建立第一個分類後即可開始整理裝備</div>
         <button type="button" class="empty-cta" data-action="empty-add-cat">${UI_ICONS.plus} 建立第一個分類</button>
       </div>
     `;
@@ -313,7 +317,7 @@ export function renderCategories(state) {
       <div class="empty-state">
         <div class="empty-state-icon">${UI_ICONS.inbox}</div>
         <div>清單暫時未有裝備</div>
-        <div style="margin-top:4px;">按下方按鈕新增第一項裝備</div>
+        <div class="empty-sub">按下方按鈕新增第一項裝備</div>
         <button type="button" class="empty-cta" data-action="empty-add-item">${UI_ICONS.plus} 新增第一項裝備</button>
       </div>
     `;
@@ -381,7 +385,7 @@ export function renderCategories(state) {
       <div class="empty-state">
         <div class="empty-state-icon">${UI_ICONS.inbox}</div>
         <div>找不到符合條件的裝備</div>
-        <div style="margin-top:4px;">請嘗試調整搜尋或篩選條件</div>
+        <div class="empty-sub">請嘗試調整搜尋或篩選條件</div>
         <button type="button" class="empty-cta" data-action="clear-filters">清除篩選條件</button>
       </div>
     `;

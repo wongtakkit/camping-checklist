@@ -17,7 +17,8 @@ import {
   saveState,
   saveCollapsed,
   migrateItems,
-  ensureValidCategories
+  ensureValidCategories,
+  ensureValidOwners
 } from './storage.js';
 import {
   escapeHtml,
@@ -38,6 +39,7 @@ const initialCategories = loadJSON(CATEGORIES_KEY, DEFAULT_CATEGORIES);
 const initialItems = migrateItems(loadJSON(STORAGE_KEY, DEFAULT_ITEMS), initialMembers);
 
 ensureValidCategories(initialCategories, initialItems);
+ensureValidOwners(initialMembers, initialItems);
 
 const state = {
   meta: loadJSON(META_KEY, DEFAULT_META),
@@ -108,6 +110,11 @@ function saveAndNotify() {
     showToast('儲存失敗（瀏覽器空間受限），請立即匯出備份！', { isError: true, duration: 5000 });
     return false;
   }
+  const noteEl = document.getElementById('settingsStorageNote');
+  if (noteEl) {
+    const t = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
+    noteEl.textContent = `資料僅儲存於此裝置 · 已儲存 (${t})`;
+  }
   return true;
 }
 
@@ -126,6 +133,7 @@ function openModalEl(modalId, focusSelector = null) {
   if (!modalStack.some(entry => entry.id === modalId)) {
     modalStack.push({ id: modalId, opener: document.activeElement });
   }
+  document.body.classList.add('modal-open');
   el.removeAttribute('inert');
   el.classList.add('open');
   setTimeout(() => {
@@ -145,6 +153,9 @@ function closeModalEl(modalId) {
   if (idx !== -1) {
     opener = modalStack[idx].opener;
     modalStack.splice(idx, 1);
+  }
+  if (modalStack.length === 0) {
+    document.body.classList.remove('modal-open');
   }
   if (modalStack.length > 0) {
     const topEl = document.getElementById(modalStack[modalStack.length - 1].id);
@@ -362,6 +373,10 @@ function saveItemFromModal(keepOpen = false) {
     document.getElementById('inputName').focus();
   } else {
     closeModalEl('itemModal');
+    if (targetItem) {
+      const editBtn = document.querySelector(`.item-row[data-id="${CSS.escape(targetItem.id)}"] [data-action="edit"]`);
+      if (editBtn) editBtn.focus();
+    }
   }
 }
 
@@ -522,7 +537,6 @@ function downloadBackupJson(prefix = 'camping-checklist') {
 }
 
 // Event Listeners
-document.getElementById('btnEditTitle').addEventListener('click', openTitleModal);
 document.getElementById('btnEditTitleIcon').addEventListener('click', openTitleModal);
 document.getElementById('btnCloseTitleModal').addEventListener('click', () => closeModalEl('titleModal'));
 document.getElementById('btnCancelTitleModal').addEventListener('click', () => closeModalEl('titleModal'));
@@ -725,6 +739,13 @@ document.getElementById('categoriesList').addEventListener('click', async e => {
     updateItemRowInPlace(item, state);
     renderProgress(state);
     renderFilters(state);
+    if ((state.hideCompleted || state.activeFilter === 'pending') && isItemDone(item, state.members)) {
+      const row = document.querySelector(`.item-row[data-id="${CSS.escape(item.id)}"]`);
+      if (row) {
+        row.classList.add('fading-out');
+        setTimeout(() => renderCategories(state), 260);
+      }
+    }
   } else if (action === 'toggle-member') {
     const mId = btn.dataset.memberId;
     if (!item.checks || typeof item.checks !== 'object') item.checks = {};
@@ -733,6 +754,13 @@ document.getElementById('categoriesList').addEventListener('click', async e => {
     updateItemRowInPlace(item, state, mId);
     renderProgress(state);
     renderFilters(state);
+    if ((state.hideCompleted || state.activeFilter === 'pending') && isItemDone(item, state.members)) {
+      const row = document.querySelector(`.item-row[data-id="${CSS.escape(item.id)}"]`);
+      if (row) {
+        row.classList.add('fading-out');
+        setTimeout(() => renderCategories(state), 260);
+      }
+    }
   } else if (action === 'edit') {
     openItemModal(item);
   }
@@ -981,11 +1009,15 @@ document.getElementById('importFile').addEventListener('change', e => {
       state.categories = nextCats;
       state.members = nextMembers;
       state.items = migrateItems(rawItems, state.members);
-      const orphanCount = ensureValidCategories(state.categories, state.items);
+      const orphanCatCount = ensureValidCategories(state.categories, state.items);
+      const orphanOwnerCount = ensureValidOwners(state.members, state.items);
 
       saveAndNotify();
       renderAll(state);
-      showToast(orphanCount > 0 ? `已匯入（${orphanCount} 項已歸入「未分類」）` : '已成功匯入清單');
+      const notes = [];
+      if (orphanCatCount > 0) notes.push(`${orphanCatCount} 項歸入「未分類」`);
+      if (orphanOwnerCount > 0) notes.push(`${orphanOwnerCount} 項轉為「待填」`);
+      showToast(notes.length > 0 ? `已匯入（${notes.join('、')}）` : '已成功匯入清單');
     } catch {
       await showConfirmDialog({
         title: '匯入失敗',

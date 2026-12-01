@@ -106,3 +106,16 @@ export function ensureValidCategories(categories, items) {
   });
   return orphans.length;
 }
+
+export function ensureValidOwners(members, items) {
+  const memberIds = new Set(members.map(m => m.id));
+  let fixed = 0;
+  items.forEach(i => {
+    if (i.ownerType === 'member' && !memberIds.has(i.ownerId)) {
+      i.ownerType = 'shared';
+      i.ownerId = '';
+      fixed++;
+    }
+  });
+  return fixed;
+}
