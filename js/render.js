@@ -1,0 +1,267 @@
+import { UI_ICONS, renderCategorySvg } from './icons.js';
+import { DEFAULT_META } from './data.js';
+
+export function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function isItemDone(item, members) {
+  if (item.ownerType === 'all') {
+    return members.length > 0 && members.every(m => Boolean(item.checks && item.checks[m.id]));
+  }
+  return Boolean(item.checked);
+}
+
+export function renderMeta(meta) {
+  document.getElementById('appTitle').textContent = meta.title || DEFAULT_META.title;
+  document.getElementById('appSubtitle').textContent = meta.subtitle || '';
+  document.title = `${meta.title || DEFAULT_META.title}`;
+}
+
+export function renderCategoryDropdowns(state) {
+  const { categories } = state;
+  const filterSel = document.getElementById('categoryFilter');
+  filterSel.innerHTML = `<option value="all">全部分類 (${categories.length})</option>` +
+    categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+
+  if (state.activeCategoryFilter !== 'all' && !categories.some(c => c.id === state.activeCategoryFilter)) {
+    state.activeCategoryFilter = 'all';
+  }
+  filterSel.value = state.activeCategoryFilter;
+
+  const modalSel = document.getElementById('inputCategory');
+  modalSel.innerHTML = categories
+    .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`)
+    .join('');
+}
+
+export function renderProgress(state) {
+  const { items, members } = state;
+  const total = items.length;
+  const done = items.filter(i => isItemDone(i, members)).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById('progressText').textContent = `${done} / ${total} 已準備`;
+  document.getElementById('progressPct').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+
+  const memberStatsHtml = members.map(m => {
+    const mItems = items.filter(i => i.ownerType === 'all' || (i.ownerType === 'member' && i.ownerId === m.id));
+    const mDone = mItems.filter(i => i.ownerType === 'all' ? Boolean(i.checks && i.checks[m.id]) : Boolean(i.checked)).length;
+    return `<span class="stat-pill mono-num" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">${escapeHtml(m.name)} ${mDone}/${mItems.length}</span>`;
+  }).join('');
+
+  const buyRemaining = items.filter(i => i.buyDay && !isItemDone(i, members)).length;
+
+  document.getElementById('camperStats').innerHTML = `
+    ${memberStatsHtml}
+    ${buyRemaining > 0
+      ? `<span class="stat-pill stat-buy mono-num">${UI_ICONS.cart} 當日買尚欠 ${buyRemaining} 項</span>`
+      : `<span class="stat-pill stat-po mono-num">${UI_ICONS.cart} 當日買已齊</span>`}
+    ${total > 0 && done === total
+      ? `<span class="stat-pill stat-po">${UI_ICONS.check} 全部裝備已齊備</span>`
+      : ''}
+  `;
+}
+
+export function renderFilters(state) {
+  const { items, members, activeCategoryFilter, activeFilter } = state;
+  const basePool = activeCategoryFilter === 'all'
+    ? items
+    : items.filter(i => i.category === activeCategoryFilter);
+
+  const defs = [
+    { key: 'all', label: '全部', count: basePool.length },
+    ...members.map(m => ({
+      key: `member:${m.id}`,
+      label: m.name,
+      count: basePool.filter(i => i.ownerType === 'all' || (i.ownerType === 'member' && i.ownerId === m.id)).length
+    })),
+    { key: 'allMembers', label: '每人必帶', count: basePool.filter(i => i.ownerType === 'all').length },
+    { key: 'shared', label: '共用', count: basePool.filter(i => i.ownerType === 'shared').length },
+    { key: 'buyDay', label: '當日買', count: basePool.filter(i => i.buyDay).length },
+    { key: 'pending', label: '未完成', count: basePool.filter(i => !isItemDone(i, members)).length }
+  ];
+
+  document.getElementById('filterRow').innerHTML = defs.map(f => `
+    <button class="filter-chip ${activeFilter === f.key ? 'active' : ''}" data-filter="${escapeHtml(f.key)}" aria-pressed="${activeFilter === f.key}">
+      ${f.key === 'buyDay' ? UI_ICONS.cart : ''}
+      <span>${escapeHtml(f.label)}</span>
+      <span class="filter-count mono-num">${f.count}</span>
+    </button>
+  `).join('');
+}
+
+export function matchesFilter(item, state) {
+  const { activeCategoryFilter, searchQuery, categories, activeFilter, members } = state;
+  if (activeCategoryFilter !== 'all' && item.category !== activeCategoryFilter) {
+    return false;
+  }
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    const catObj = categories.find(c => c.id === item.category);
+    const catName = catObj ? catObj.name : item.category;
+    const hay = `${item.name} ${item.note || ''} ${catName}`.toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  if (activeFilter.startsWith('member:')) {
+    const mId = activeFilter.slice(7);
+    return item.ownerType === 'all' || (item.ownerType === 'member' && item.ownerId === mId);
+  }
+  switch (activeFilter) {
+    case 'allMembers': return item.ownerType === 'all';
+    case 'shared': return item.ownerType === 'shared';
+    case 'buyDay': return item.buyDay;
+    case 'pending': return !isItemDone(item, members);
+    default: return true;
+  }
+}
+
+function ownerBadgeHtml(item, members) {
+  if (item.ownerType === 'all') return `<span class="pill pill-both">每人必帶</span>`;
+  if (item.ownerType === 'member') {
+    const m = members.find(x => x.id === item.ownerId);
+    if (m) {
+      return `<span class="pill" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">${escapeHtml(m.name)}</span>`;
+    }
+  }
+  return `<span class="pill pill-shared">共用</span>`;
+}
+
+export function updateToggleAllLabel(state) {
+  const anyExpanded = state.categories.some(c => !state.collapsedCategories[c.id]);
+  document.getElementById('btnToggleAll').textContent = anyExpanded ? '全部收合' : '全部展開';
+}
+
+export function renderCategories(state) {
+  const { categories, items, members, activeCategoryFilter, searchQuery, activeFilter, collapsedCategories } = state;
+  const container = document.getElementById('categoriesList');
+  const visibleCats = activeCategoryFilter === 'all'
+    ? categories
+    : categories.filter(c => c.id === activeCategoryFilter);
+
+  const isFiltering = Boolean(searchQuery) || activeFilter !== 'all';
+
+  const cardsHtml = visibleCats.map(cat => {
+    const allCatItems = items.filter(i => i.category === cat.id);
+    const catItems = allCatItems
+      .filter(i => matchesFilter(i, state))
+      .sort((a, b) => Number(isItemDone(a, members)) - Number(isItemDone(b, members)));
+
+    if (isFiltering && catItems.length === 0) return '';
+
+    const catDone = allCatItems.filter(i => isItemDone(i, members)).length;
+    const isCollapsed = Boolean(collapsedCategories[cat.id]) && !searchQuery;
+
+    const rowsHtml = catItems.length === 0
+      ? `<div class="cat-empty-row">
+          <span>此分類暫時未有裝備</span>
+          <button class="text-btn" data-action="add-in-cat" data-cat="${escapeHtml(cat.id)}">${UI_ICONS.plus} 新增項目</button>
+        </div>`
+      : catItems.map(item => {
+          const done = isItemDone(item, members);
+          const buyBadge = item.buyDay ? `<span class="pill pill-buy">${UI_ICONS.cart} 當日買</span>` : '';
+
+          if (item.ownerType === 'all') {
+            const memberBtnsHtml = members.map(m => {
+              const isChecked = Boolean(item.checks && item.checks[m.id]);
+              const activeStyle = isChecked
+                ? `style="--m-bg:var(--m-${m.color}-bg);--m-text:var(--m-${m.color}-text);--m-dot:var(--m-${m.color}-dot);"`
+                : '';
+              return `
+                <button class="member-toggle ${isChecked ? 'checked-member' : ''}" ${activeStyle} data-action="toggle-member" data-id="${item.id}" data-member-id="${escapeHtml(m.id)}" aria-pressed="${isChecked}">
+                  ${isChecked ? UI_ICONS.check : UI_ICONS.circle} ${escapeHtml(m.name)}
+                </button>
+              `;
+            }).join('');
+
+            return `
+              <div class="item-row ${done ? 'done' : ''}" data-id="${item.id}">
+                <div class="both-icon-slot" title="每人必帶">${UI_ICONS.users}</div>
+                <div class="item-content">
+                  <div class="item-name">${escapeHtml(item.name)}</div>
+                  ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
+                  <div class="badges-row">
+                    ${ownerBadgeHtml(item, members)}
+                    ${buyBadge}
+                  </div>
+                  <div class="dual-checks">${memberBtnsHtml}</div>
+                </div>
+                <div class="row-actions">
+                  <button class="row-action-btn" data-action="edit" data-id="${item.id}" aria-label="編輯">${UI_ICONS.edit}</button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="item-row ${done ? 'done' : ''}" data-id="${item.id}">
+              <button class="check-hit" data-action="toggle" data-id="${item.id}" aria-label="標記完成">
+                <span class="checkbox-box">${done ? UI_ICONS.check : ''}</span>
+              </button>
+              <div class="item-content">
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
+                <div class="badges-row">
+                  ${ownerBadgeHtml(item, members)}
+                  ${buyBadge}
+                </div>
+              </div>
+              <div class="row-actions">
+                <button class="row-action-btn" data-action="edit" data-id="${item.id}" aria-label="編輯">${UI_ICONS.edit}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+    return `
+      <section class="category-card ${isCollapsed ? 'collapsed' : ''}" data-category="${escapeHtml(cat.id)}">
+        <div class="category-header">
+          <button class="category-toggle-area" data-action="accordion" data-cat="${escapeHtml(cat.id)}" aria-expanded="${!isCollapsed}">
+            <span class="cat-icon-box">${renderCategorySvg(cat.icon, 18)}</span>
+            <span class="category-title">${escapeHtml(cat.name)}</span>
+            <span class="category-badge mono-num ${allCatItems.length > 0 && catDone === allCatItems.length ? 'complete' : ''}">${catDone}/${allCatItems.length}</span>
+          </button>
+          <div class="category-actions">
+            <button class="cat-action-btn add-item" data-action="add-in-cat" data-cat="${escapeHtml(cat.id)}" title="新增到此分類" aria-label="新增到此分類">${UI_ICONS.plus}</button>
+            <div class="cat-more-wrap">
+              <button class="cat-action-btn" data-action="more-cat" data-cat="${escapeHtml(cat.id)}" title="分類選項" aria-label="分類選項" aria-haspopup="true">${UI_ICONS.more}</button>
+              <div class="cat-more-menu" role="menu">
+                <button class="cat-more-item" role="menuitem" data-action="edit-cat" data-cat="${escapeHtml(cat.id)}">${UI_ICONS.edit} 編輯分類</button>
+                <button class="cat-more-item danger" role="menuitem" data-action="delete-cat" data-cat="${escapeHtml(cat.id)}">${UI_ICONS.trash} 刪除分類</button>
+              </div>
+            </div>
+            <button class="cat-action-btn" data-action="accordion" data-cat="${escapeHtml(cat.id)}" aria-expanded="${!isCollapsed}" aria-label="展開或收合">${UI_ICONS.chevron}</button>
+          </div>
+        </div>
+        <div class="category-items">${rowsHtml}</div>
+      </section>
+    `;
+  }).join('');
+
+  if (!cardsHtml.trim()) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">${UI_ICONS.inbox}</div>
+        <div>搵唔到符合條件嘅裝備</div>
+        <div style="margin-top:4px;">試下切換篩選條件，或者按右下角新增裝備</div>
+      </div>
+    `;
+  } else {
+    container.innerHTML = cardsHtml;
+  }
+
+  updateToggleAllLabel(state);
+}
+
+export function renderAll(state) {
+  renderMeta(state.meta);
+  renderCategoryDropdowns(state);
+  renderProgress(state);
+  renderFilters(state);
+  renderCategories(state);
+}
