@@ -1,56 +1,59 @@
 :root {
-  --bg-canvas: #F9FAFB;
-  --bg-surface: #FFFFFF;
-  --bg-mist: #F1F5F9;
-  --border-frost: rgba(226, 232, 240, 0.9);
-  --border-strong: #CBD5E1;
+  /* Style A: Field Journal (山系手帳風) */
+  --bg-canvas: #F5F2EB;
+  --bg-surface: #FFFDF9;
+  --bg-mist: #EFEAE0;
+  --border-frost: #DDD6C7;
+  --border-strong: #C4BAA5;
 
-  --pine-deep: #1B4332;
-  --pine-mid: #2D6A4F;
-  --spruce: #40916C;
+  --pine-deep: #2F422D;
+  --pine-mid: #465E42;
+  --spruce: #557250;
 
-  --text-primary: #18181B;
-  --text-body: #27272A;
-  --text-muted: #71717A;
-  --text-strike: #71717A;
+  --text-primary: #24211C;
+  --text-body: #36312A;
+  --text-muted: #6E675C;
+  --text-strike: #756E62;
 
-  --po-bg: #ECFDF5;
-  --po-text: #1B4332;
-  --po-border: #A7F3D0;
+  --font-display: "Songti TC", "Noto Serif TC", "Iowan Old Style", Georgia, serif;
 
-  --kit-bg: #FDF2E9;
-  --kit-text: #933D0D;
-  --kit-border: #F8C8A5;
+  --po-bg: #EBF2E8;
+  --po-text: #2F422D;
+  --po-border: #B7CBB2;
 
-  --both-bg: #F1F5F9;
-  --both-text: #1E293B;
-  --both-border: #CBD5E1;
+  --kit-bg: #FDF1E6;
+  --kit-text: #8C4114;
+  --kit-border: #EAC4A3;
+
+  --both-bg: #EFEAE0;
+  --both-text: #3E382F;
+  --both-border: #CFC6B4;
 
   /* Dynamic Member Low-Saturation Outdoor Palettes */
-  --m-pine-bg: #ECFDF5; --m-pine-text: #1B4332; --m-pine-border: #A7F3D0; --m-pine-dot: #2D6A4F;
-  --m-terracotta-bg: #FDF2E9; --m-terracotta-text: #933D0D; --m-terracotta-border: #F8C8A5; --m-terracotta-dot: #D97736;
-  --m-ocean-bg: #EFF6FF; --m-ocean-text: #1E3A8A; --m-ocean-border: #BFDBFE; --m-ocean-dot: #2563EB;
-  --m-amber-bg: #FEFCE8; --m-amber-text: #854D0E; --m-amber-border: #FDE047; --m-amber-dot: #CA8A04;
-  --m-slate-bg: #F1F5F9; --m-slate-text: #334155; --m-slate-border: #CBD5E1; --m-slate-dot: #64748B;
-  --m-teal-bg: #F0FDFA; --m-teal-text: #115E59; --m-teal-border: #99F6E4; --m-teal-dot: #0D9488;
-  --m-plum-bg: #FAF5FF; --m-plum-text: #6B21A8; --m-plum-border: #E9D5FF; --m-plum-dot: #9333EA;
-  --m-rose-bg: #FFF1F2; --m-rose-text: #9F1239; --m-rose-border: #FECDD3; --m-rose-dot: #E11D48;
+  --m-pine-bg: #EBF2E8; --m-pine-text: #2F422D; --m-pine-border: #B7CBB2; --m-pine-dot: #465E42;
+  --m-terracotta-bg: #FDF1E6; --m-terracotta-text: #8C4114; --m-terracotta-border: #EAC4A3; --m-terracotta-dot: #C96A2B;
+  --m-ocean-bg: #EBF1F6; --m-ocean-text: #24405A; --m-ocean-border: #B8CBDC; --m-ocean-dot: #3B6790;
+  --m-amber-bg: #FBF6E2; --m-amber-text: #7A5C12; --m-amber-border: #E5D395; --m-amber-dot: #B38922;
+  --m-slate-bg: #EFEAE0; --m-slate-text: #453F36; --m-slate-border: #CFC6B4; --m-slate-dot: #736B5E;
+  --m-teal-bg: #E8F3F1; --m-teal-text: #1F4E4A; --m-teal-border: #AED3CF; --m-teal-dot: #2E7770;
+  --m-plum-bg: #F4EEF5; --m-plum-text: #5B3261; --m-plum-border: #D7BEDB; --m-plum-dot: #7E4887;
+  --m-rose-bg: #FBECEF; --m-rose-text: #88293B; --m-rose-border: #E7BAC3; --m-rose-dot: #B84258;
 
-  --shared-bg: #FEFCE8;
-  --shared-text: #854D0E;
-  --shared-border: #FEF08A;
+  --shared-bg: #FBF6E2;
+  --shared-text: #7A5C12;
+  --shared-border: #E5D395;
 
-  --buy-bg: #FFF7ED;
-  --buy-text: #B45309;
-  --buy-border: #FDBA74;
+  --buy-bg: #FDF1E6;
+  --buy-text: #9C4310;
+  --buy-border: #EAC4A3;
 
-  --terracotta: #D97736;
+  --terracotta: #C96A2B;
 
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
-  --shadow-card: 0 4px 16px -2px rgba(27, 67, 50, 0.06);
-  --shadow-fab: 0 8px 24px -4px rgba(24, 24, 27, 0.24);
+  --radius-lg: 14px;
+  --shadow-card: 0 3px 12px -2px rgba(62, 52, 36, 0.07);
+  --shadow-fab: 0 8px 22px -4px rgba(47, 66, 45, 0.34);
 }
 
 * {
@@ -67,6 +70,8 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif;
   background-color: var(--bg-canvas);
+  background-image: radial-gradient(rgba(155, 143, 118, 0.24) 1px, transparent 1px);
+  background-size: 20px 20px;
   color: var(--text-body);
   line-height: 1.5;
   font-size: 14px;
@@ -92,7 +97,7 @@ body.modal-open {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(249, 250, 251, 0.92);
+  background: rgba(245, 242, 235, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-frost);
@@ -130,9 +135,10 @@ body.modal-open {
 
 .brand-title {
   margin: 0;
-  font-size: clamp(17px, 3vw, 20px);
+  font-family: var(--font-display);
+  font-size: clamp(18px, 3.2vw, 22px);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
   line-height: 1.2;
   overflow: hidden;
@@ -185,6 +191,7 @@ body.modal-open {
   margin: 14px 16px 0;
   background: var(--bg-surface);
   border: 1px solid var(--border-frost);
+  border-left: 4px solid var(--pine-deep);
   border-radius: var(--radius-lg);
   padding: 16px;
   box-shadow: var(--shadow-card);
@@ -496,6 +503,7 @@ body.modal-open {
   background: var(--bg-surface);
   border: 1px solid var(--border-frost);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   overflow: visible;
   position: relative;
   scroll-margin-top: 108px;
@@ -504,11 +512,16 @@ body.modal-open {
 .category-header {
   min-height: 56px;
   padding: 8px 12px 8px 14px;
-  background: var(--bg-surface);
+  background: #FAF7F0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.category-card.collapsed .category-header {
+  border-radius: var(--radius-lg);
 }
 
 .category-toggle-area {
@@ -538,7 +551,8 @@ body.modal-open {
 }
 
 .category-title {
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-primary);
   overflow: hidden;
@@ -687,7 +701,7 @@ body.modal-open {
 }
 
 .item-row.done {
-  background: #FAFAFB;
+  background: #F9F6EE;
 }
 
 .item-row.fading-out {
