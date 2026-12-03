@@ -1368,7 +1368,7 @@ body.modal-open {
 }
 
 .sync-badge {
-  margin: 0 0 10px;
+  margin: 0 16px 10px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
