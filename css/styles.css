@@ -1337,6 +1337,26 @@ body.modal-open {
   color: var(--text-muted);
 }
 
+.sync-badge {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--po-bg);
+  color: var(--po-text);
+  border: 1px solid var(--po-border);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sync-badge.offline {
+  background: var(--buy-bg);
+  color: var(--buy-text);
+  border-color: var(--buy-border);
+}
+
 .copy-preview-area {
   width: 100%;
   min-height: 220px;

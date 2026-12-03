@@ -1,10 +1,11 @@
-const CACHE_NAME = 'camping-checklist-v5';
+const CACHE_NAME = 'camping-checklist-v6';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './css/styles.css',
   './js/app.js',
   './js/data.js',
+  './js/firebase.js',
   './js/icons.js',
   './js/render.js',
   './js/storage.js',

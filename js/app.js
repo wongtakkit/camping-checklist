@@ -33,6 +33,12 @@ import {
   renderCategories,
   renderAll
 } from './render.js';
+import {
+  getRoomIdFromUrl,
+  setRoomIdInUrl,
+  subscribeRoom,
+  pushRoomState
+} from './firebase.js';
 
 const initialMembers = loadJSON(MEMBERS_KEY, DEFAULT_MEMBERS);
 const initialCategories = loadJSON(CATEGORIES_KEY, DEFAULT_CATEGORIES);
@@ -119,9 +125,67 @@ function saveAndNotify() {
   const noteEl = document.getElementById('settingsStorageNote');
   if (noteEl) {
     const t = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
-    noteEl.textContent = `資料僅儲存於此裝置 · 已儲存 (${t})`;
+    noteEl.textContent = currentRoomId
+      ? `雲端同步中 (${currentRoomId}) · 已儲存 (${t})`
+      : `資料僅儲存於此裝置 · 已儲存 (${t})`;
+  }
+  if (currentRoomId) {
+    pushRoomState(currentRoomId, state);
   }
   return true;
+}
+
+// Firebase Room Sync
+let currentRoomId = getRoomIdFromUrl();
+let unsubscribeRoom = null;
+
+function updateSyncBadge(status) {
+  const badge = document.getElementById('syncBadge');
+  if (!badge) return;
+  if (!currentRoomId) {
+    badge.style.display = 'none';
+    return;
+  }
+  badge.style.display = 'inline-flex';
+  badge.classList.toggle('offline', status === 'offline');
+  if (status === 'connecting') {
+    badge.textContent = `連線中 · ${currentRoomId}`;
+  } else if (status === 'offline') {
+    badge.textContent = `離線快取中 · ${currentRoomId}`;
+  } else {
+    badge.textContent = `即時同步中 · ${currentRoomId}`;
+  }
+}
+
+function connectToRoom(roomId) {
+  if (unsubscribeRoom) {
+    unsubscribeRoom();
+    unsubscribeRoom = null;
+  }
+  currentRoomId = roomId || null;
+  setRoomIdInUrl(currentRoomId);
+  updateSyncBadge(currentRoomId ? 'connecting' : 'offline');
+
+  if (!currentRoomId) return;
+
+  unsubscribeRoom = subscribeRoom(currentRoomId, {
+    onStatus: updateSyncBadge,
+    onMissingRoom: () => {
+      pushRoomState(currentRoomId, state);
+    },
+    onRemoteUpdate: data => {
+      if (data.meta) state.meta = data.meta;
+      if (Array.isArray(data.categories)) state.categories = data.categories;
+      if (Array.isArray(data.members) && data.members.length > 0) state.members = data.members;
+      if (Array.isArray(data.items)) {
+        state.items = migrateItems(data.items, state.members);
+        ensureValidCategories(state.categories, state.items);
+        ensureValidOwners(state.members, state.items);
+      }
+      saveState(state);
+      renderAll(state);
+    }
+  });
 }
 
 // Accessible Modal Stack + inert + Focus Trap (#07)
@@ -1113,5 +1177,48 @@ if ('IntersectionObserver' in window && progressCardEl && miniProgressEl) {
   observer.observe(progressCardEl);
 }
 
+// Room Sync Modal
+function openRoomModal() {
+  document.getElementById('inputRoomId').value = currentRoomId || '';
+  document.getElementById('btnLeaveRoom').style.display = currentRoomId ? 'inline-flex' : 'none';
+  document.getElementById('btnCopyRoomLink').style.display = currentRoomId ? 'inline-flex' : 'none';
+  openModalEl('roomModal', '#inputRoomId');
+}
+
+on('btnRoomSync', 'click', openRoomModal);
+on('btnCloseRoomModal', 'click', () => closeModalEl('roomModal'));
+on('roomModal', 'click', e => {
+  if (e.target.id === 'roomModal') closeModalEl('roomModal');
+});
+
+on('roomForm', 'submit', e => {
+  e.preventDefault();
+  const raw = document.getElementById('inputRoomId').value.trim();
+  const clean = raw.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+  if (!clean) {
+    connectToRoom(null);
+    closeModalEl('roomModal');
+    showToast('已切換為僅本機儲存');
+    return;
+  }
+  connectToRoom(clean);
+  closeModalEl('roomModal');
+  showToast(`已加入同步房間：${clean}`);
+});
+
+on('btnLeaveRoom', 'click', () => {
+  connectToRoom(null);
+  closeModalEl('roomModal');
+  showToast('已離開同步房間');
+});
+
+on('btnCopyRoomLink', 'click', async () => {
+  const ok = await copyTextToClipboard(window.location.href);
+  showToast(ok ? '已複製房間邀請連結' : '複製失敗，請手動複製網址', { isError: !ok });
+});
+
 syncHideDoneButton();
 renderAll(state);
+if (currentRoomId) {
+  connectToRoom(currentRoomId);
+}

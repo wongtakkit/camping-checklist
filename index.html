@@ -41,6 +41,10 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
             <div class="settings-menu" id="settingsMenu">
+              <button type="button" class="cat-more-item" id="btnRoomSync">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                多人同步房間
+              </button>
               <button type="button" class="cat-more-item" id="btnAddCategory">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
                 新增分類
@@ -92,6 +96,7 @@
       </div>
       <div class="camper-stats" id="camperStats"></div>
       <p class="progress-hint">「每人必帶」需所有成員勾選後才計入完成</p>
+      <div class="sync-badge" id="syncBadge" style="display:none;"></div>
     </section>
 
     <section class="controls-section">
@@ -304,6 +309,30 @@
         <button type="button" class="btn-secondary" id="btnCancelCopyModal">關閉</button>
         <button type="button" class="btn-primary" id="btnConfirmCopy">複製到剪貼簿</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Room Sync Modal -->
+  <div class="modal-backdrop" id="roomModal" role="dialog" aria-modal="true" aria-labelledby="roomModalHeading" inert>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="roomModalHeading">多人同步房間</h2>
+        <button class="icon-btn" id="btnCloseRoomModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="confirm-msg">輸入相同房間代碼（例如 winter2026），即可與朋友即時同步勾選及編輯裝備；留空則返回僅本機儲存。</p>
+      <form id="roomForm">
+        <div class="form-group">
+          <label class="form-label" for="inputRoomId">房間代碼（英數字、- 或 _）</label>
+          <input class="form-control mono-num" id="inputRoomId" placeholder="例如：winter2026" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnLeaveRoom" style="display:none;">離開房間</button>
+          <button type="submit" class="btn-primary">加入 / 建立房間</button>
+        </div>
+        <button type="button" class="btn-save-next-link" id="btnCopyRoomLink" style="display:none;">複製房間邀請連結</button>
+      </form>
     </div>
   </div>
 
