@@ -33,12 +33,6 @@ import {
   renderCategories,
   renderAll
 } from './render.js';
-import {
-  getRoomIdFromUrl,
-  setRoomIdInUrl,
-  subscribeRoom,
-  pushRoomState
-} from './firebase.js';
 
 const initialMembers = loadJSON(MEMBERS_KEY, DEFAULT_MEMBERS);
 const initialCategories = loadJSON(CATEGORIES_KEY, DEFAULT_CATEGORIES);
@@ -129,15 +123,49 @@ function saveAndNotify() {
       ? `雲端同步中 (${currentRoomId}) · 已儲存 (${t})`
       : `資料僅儲存於此裝置 · 已儲存 (${t})`;
   }
-  if (currentRoomId) {
-    pushRoomState(currentRoomId, state);
+  if (currentRoomId && !needsJoinConfirm) {
+    void syncRoomToCloud();
   }
   return true;
 }
 
-// Firebase Room Sync
+// Firebase Room Sync (lazy-loaded so offline startup never blocks on cross-origin modules)
+const ROOM_JOINED_KEY = 'camping_checklist_joined_room_v1';
+let firebaseModulePromise = null;
+
+function getRoomIdFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const raw = (params.get('room') || '').trim();
+  if (!raw) return null;
+  const clean = raw.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+  return clean || null;
+}
+
+function setRoomIdInUrl(roomId) {
+  const url = new URL(window.location.href);
+  if (roomId) {
+    url.searchParams.set('room', roomId);
+  } else {
+    url.searchParams.delete('room');
+  }
+  window.history.replaceState({}, '', url.toString());
+}
+
+async function loadFirebase() {
+  if (!firebaseModulePromise) {
+    firebaseModulePromise = import('./firebase.js').catch(err => {
+      firebaseModulePromise = null;
+      throw err;
+    });
+  }
+  return firebaseModulePromise;
+}
+
 let currentRoomId = getRoomIdFromUrl();
 let unsubscribeRoom = null;
+let roomConnectSeq = 0;
+let needsJoinConfirm = false;
+let joinConfirmInFlight = false;
 
 function updateSyncBadge(status) {
   const badge = document.getElementById('syncBadge');
@@ -147,9 +175,11 @@ function updateSyncBadge(status) {
     return;
   }
   badge.style.display = 'inline-flex';
-  badge.classList.toggle('offline', status === 'offline');
+  badge.classList.toggle('offline', status === 'offline' || status === 'error');
   if (status === 'connecting') {
     badge.textContent = `連線中 · ${currentRoomId}`;
+  } else if (status === 'error') {
+    badge.textContent = `同步失敗 · ${currentRoomId}`;
   } else if (status === 'offline') {
     badge.textContent = `離線快取中 · ${currentRoomId}`;
   } else {
@@ -157,33 +187,109 @@ function updateSyncBadge(status) {
   }
 }
 
-function connectToRoom(roomId) {
+async function syncRoomToCloud() {
+  if (!currentRoomId || needsJoinConfirm) return true;
+  try {
+    const fb = await loadFirebase();
+    const ok = await fb.pushRoomState(currentRoomId, state);
+    if (!ok) throw new Error('pushRoomState returned false');
+    updateSyncBadge('connected');
+    return true;
+  } catch (e) {
+    updateSyncBadge('error');
+    const noteEl = document.getElementById('settingsStorageNote');
+    if (noteEl && currentRoomId) {
+      noteEl.textContent = `雲端同步失敗 (${currentRoomId}) · 僅已儲存於本機`;
+    }
+    showToast('雲端同步失敗，改動暫存於本機', {
+      isError: true,
+      duration: 5000,
+      actionLabel: '重試',
+      onAction: () => { void syncRoomToCloud(); }
+    });
+    return false;
+  }
+}
+
+function applyRemoteRoomData(data) {
+  if (data.meta) state.meta = data.meta;
+  if (Array.isArray(data.categories)) state.categories = data.categories;
+  if (Array.isArray(data.members) && data.members.length > 0) state.members = data.members;
+  if (Array.isArray(data.items)) {
+    state.items = migrateItems(data.items, state.members);
+    ensureValidCategories(state.categories, state.items);
+    ensureValidOwners(state.members, state.items);
+  }
+  saveState(state);
+  renderAll(state);
+}
+
+async function connectToRoom(roomId, { requireConfirmIfNonEmpty = false } = {}) {
+  const seq = ++roomConnectSeq;
   if (unsubscribeRoom) {
     unsubscribeRoom();
     unsubscribeRoom = null;
   }
   currentRoomId = roomId || null;
+  needsJoinConfirm = Boolean(currentRoomId && requireConfirmIfNonEmpty);
+  joinConfirmInFlight = false;
   setRoomIdInUrl(currentRoomId);
-  updateSyncBadge(currentRoomId ? 'connecting' : 'offline');
+  if (!currentRoomId) {
+    localStorage.removeItem(ROOM_JOINED_KEY);
+    updateSyncBadge('offline');
+    return;
+  }
+  updateSyncBadge('connecting');
 
-  if (!currentRoomId) return;
+  let fb;
+  try {
+    fb = await loadFirebase();
+  } catch (e) {
+    if (seq === roomConnectSeq) updateSyncBadge('offline');
+    return;
+  }
+  if (seq !== roomConnectSeq || currentRoomId !== roomId) return;
 
-  unsubscribeRoom = subscribeRoom(currentRoomId, {
-    onStatus: updateSyncBadge,
-    onMissingRoom: () => {
-      pushRoomState(currentRoomId, state);
+  unsubscribeRoom = fb.subscribeRoom(currentRoomId, {
+    onStatus: status => {
+      if (seq === roomConnectSeq) updateSyncBadge(status);
     },
-    onRemoteUpdate: data => {
-      if (data.meta) state.meta = data.meta;
-      if (Array.isArray(data.categories)) state.categories = data.categories;
-      if (Array.isArray(data.members) && data.members.length > 0) state.members = data.members;
-      if (Array.isArray(data.items)) {
-        state.items = migrateItems(data.items, state.members);
-        ensureValidCategories(state.categories, state.items);
-        ensureValidOwners(state.members, state.items);
+    onMissingRoom: () => {
+      if (seq !== roomConnectSeq) return;
+      needsJoinConfirm = false;
+      localStorage.setItem(ROOM_JOINED_KEY, currentRoomId);
+      void syncRoomToCloud();
+    },
+    onRemoteUpdate: async data => {
+      if (seq !== roomConnectSeq || joinConfirmInFlight) return;
+      if (needsJoinConfirm) {
+        const remoteCount = Array.isArray(data.items) ? data.items.length : 0;
+        if (remoteCount > 0) {
+          joinConfirmInFlight = true;
+          const ok = await showConfirmDialog({
+            title: '加入同步房間',
+            message: `房間「${roomId}」已有 ${remoteCount} 項裝備，加入後會取代你目前的本機清單。\n\n確認加入前會先自動下載一份本機備份檔。`,
+            confirmLabel: '備份並加入',
+            isDanger: false
+          });
+          joinConfirmInFlight = false;
+          if (seq !== roomConnectSeq) return;
+          if (!ok) {
+            await connectToRoom(null);
+            showToast('已取消加入房間，保留本機清單');
+            return;
+          }
+          downloadBackupJson('camping-backup-before-join');
+          needsJoinConfirm = false;
+          localStorage.setItem(ROOM_JOINED_KEY, roomId);
+          applyRemoteRoomData(data);
+          showToast(`已備份本機清單並同步房間：${roomId}`);
+          return;
+        }
+        needsJoinConfirm = false;
+        localStorage.setItem(ROOM_JOINED_KEY, roomId);
       }
-      saveState(state);
-      renderAll(state);
+      applyRemoteRoomData(data);
     }
   });
 }
@@ -1225,13 +1331,14 @@ on('roomForm', 'submit', e => {
     showToast('已切換為僅本機儲存');
     return;
   }
-  connectToRoom(clean);
+  const isNewRoom = clean !== currentRoomId;
+  void connectToRoom(clean, { requireConfirmIfNonEmpty: isNewRoom });
   closeModalEl('roomModal');
-  showToast(`已加入同步房間：${clean}`);
+  showToast(isNewRoom ? `正在連線同步房間：${clean}` : `已維持連線：${clean}`);
 });
 
 on('btnLeaveRoom', 'click', () => {
-  connectToRoom(null);
+  void connectToRoom(null);
   closeModalEl('roomModal');
   showToast('已離開同步房間');
 });
@@ -1244,5 +1351,6 @@ on('btnCopyRoomLink', 'click', async () => {
 syncHideDoneButton();
 renderAll(state);
 if (currentRoomId) {
-  connectToRoom(currentRoomId);
+  const alreadyJoined = localStorage.getItem(ROOM_JOINED_KEY) === currentRoomId;
+  void connectToRoom(currentRoomId, { requireConfirmIfNonEmpty: !alreadyJoined });
 }
