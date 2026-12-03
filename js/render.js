@@ -84,6 +84,21 @@ export function renderProgress(state) {
       : ''}
     <button type="button" class="manage-members-link" id="btnManageMembersInline">管理成員</button>
   `;
+
+  const banner = document.getElementById('memberViewBanner');
+  if (banner) {
+    const activeM = activeMemberId ? members.find(m => m.id === activeMemberId) : null;
+    if (activeM) {
+      banner.style.display = 'flex';
+      banner.innerHTML = `
+        <span class="member-banner-text">目前檢視：<strong>${escapeHtml(activeM.name)} 視角</strong>（顯示個人負責及每人必帶）</span>
+        <button type="button" class="member-banner-reset" data-action="clear-member-view">返回全員</button>
+      `;
+    } else {
+      banner.style.display = 'none';
+      banner.innerHTML = '';
+    }
+  }
 }
 
 export function renderFilters(state) {
@@ -167,8 +182,8 @@ function renderItemInnerHtml(item, members) {
         ? `style="--m-bg:var(--m-${m.color}-bg);--m-text:var(--m-${m.color}-text);--m-dot:var(--m-${m.color}-dot);"`
         : '';
       return `
-        <button class="member-toggle ${isChecked ? 'checked-member' : ''}" ${activeStyle} data-action="toggle-member" data-id="${item.id}" data-member-id="${escapeHtml(m.id)}" aria-pressed="${isChecked}">
-          ${isChecked ? UI_ICONS.check : UI_ICONS.circle} ${escapeHtml(m.name)} ${isChecked ? '已準備' : '未備'}
+        <button class="member-toggle ${isChecked ? 'checked-member' : ''}" ${activeStyle} data-action="toggle-member" data-id="${item.id}" data-member-id="${escapeHtml(m.id)}" aria-pressed="${isChecked}" aria-label="${escapeHtml(m.name)}：${isChecked ? '已準備' : '未備'}">
+          ${isChecked ? UI_ICONS.check : UI_ICONS.circle} <span>${escapeHtml(m.name)}</span>
         </button>
       `;
     }).join('');
@@ -238,7 +253,8 @@ export function updateItemRowInPlace(item, state, focusedMemberId = null) {
           btn.style.removeProperty('--m-text');
           btn.style.removeProperty('--m-dot');
         }
-        btn.innerHTML = `${isChecked ? UI_ICONS.check : UI_ICONS.circle} ${escapeHtml(m.name)} ${isChecked ? '已準備' : '未備'}`;
+        btn.setAttribute('aria-label', `${m.name}：${isChecked ? '已準備' : '未備'}`);
+        btn.innerHTML = `${isChecked ? UI_ICONS.check : UI_ICONS.circle} <span>${escapeHtml(m.name)}</span>`;
       }
     }
   } else {
@@ -259,9 +275,16 @@ export function updateItemRowInPlace(item, state, focusedMemberId = null) {
       badge.textContent = `${catDone}/${allCatItems.length}`;
       badge.classList.toggle('complete', allCatItems.length > 0 && catDone === allCatItems.length);
     }
-    const tocLink = document.querySelector(`.desktop-toc-link[href="#cat-${CSS.escape(item.category)}"] .desktop-toc-count`);
+    const tocLink = document.querySelector(`.desktop-toc-link[data-cat="${CSS.escape(item.category)}"] .desktop-toc-count`);
     if (tocLink) {
       tocLink.textContent = `${catDone}/${allCatItems.length}`;
+    }
+    const tocAll = document.querySelector('.desktop-toc-link[data-cat="all"] .desktop-toc-count');
+    if (tocAll) {
+      const validCatIds = new Set(state.categories.map(c => c.id));
+      const visibleItems = items.filter(i => validCatIds.has(i.category));
+      const totalDone = visibleItems.filter(i => isItemDone(i, members)).length;
+      tocAll.textContent = `${totalDone}/${visibleItems.length}`;
     }
   }
 }
@@ -275,13 +298,13 @@ export function renderDesktopToc(visibleCategoriesData, activeCategoryFilter = '
   const toc = document.getElementById('desktopToc');
   if (!toc) return;
   if (visibleCategoriesData.length === 0) {
-    toc.innerHTML = `<p class="desktop-toc-title">分類目錄</p><p style="font-size:12px;color:var(--text-muted);margin:8px;">無符合分類</p>`;
+    toc.innerHTML = `<p class="desktop-toc-title">分類篩選</p><p style="font-size:12px;color:var(--text-muted);margin:8px;">無符合分類</p>`;
     return;
   }
   const totalDone = visibleCategoriesData.reduce((sum, c) => sum + c.done, 0);
   const totalAll = visibleCategoriesData.reduce((sum, c) => sum + c.total, 0);
   toc.innerHTML = `
-    <p class="desktop-toc-title">分類目錄</p>
+    <p class="desktop-toc-title">分類篩選</p>
     <ul class="desktop-toc-list">
       <li>
         <button type="button" class="desktop-toc-link ${activeCategoryFilter === 'all' ? 'active' : ''}" data-action="toc-filter" data-cat="all" aria-pressed="${activeCategoryFilter === 'all'}">

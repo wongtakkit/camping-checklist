@@ -174,11 +174,14 @@ let joinConfirmInFlight = false;
 function updateSyncBadge(status) {
   const badge = document.getElementById('syncBadge');
   if (!badge) return;
+  badge.style.display = 'inline-flex';
   if (!currentRoomId) {
-    badge.style.display = 'none';
+    badge.classList.add('local');
+    badge.classList.remove('offline');
+    badge.textContent = '本機模式 · 開啟同步房間';
     return;
   }
-  badge.style.display = 'inline-flex';
+  badge.classList.remove('local');
   badge.classList.toggle('offline', status === 'offline' || status === 'error');
   if (status === 'connecting') {
     badge.textContent = `連線中 · ${currentRoomId}`;
@@ -827,6 +830,13 @@ on('btnToggleHideDone', 'click', () => {
   renderCategories(state);
 });
 
+on('memberViewBanner', 'click', e => {
+  if (e.target.closest('[data-action="clear-member-view"]')) {
+    state.activeMemberId = null;
+    renderAll(state);
+  }
+});
+
 on('camperStats', 'click', e => {
   const inlineManage = e.target.closest('#btnManageMembersInline');
   if (inlineManage) {
@@ -1337,6 +1347,7 @@ function openRoomModal() {
   openModalEl('roomModal', '#inputRoomId');
 }
 
+on('syncBadge', 'click', openRoomModal);
 on('btnRoomSync', 'click', openRoomModal);
 on('btnCloseRoomModal', 'click', () => closeModalEl('roomModal'));
 on('roomModal', 'click', e => {
