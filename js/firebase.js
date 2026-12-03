@@ -74,6 +74,19 @@ export function subscribeRoom(roomId, { onRemoteUpdate, onMissingRoom, onStatus 
   }
 }
 
+function buildChecksMap(items = []) {
+  const checks = {};
+  for (const item of items) {
+    if (!item || !item.id) continue;
+    if (item.ownerType === 'all') {
+      checks[item.id] = item.checks && typeof item.checks === 'object' ? { ...item.checks } : {};
+    } else {
+      checks[item.id] = Boolean(item.checked);
+    }
+  }
+  return checks;
+}
+
 export async function pushRoomState(roomId, { meta, categories, members, items }) {
   if (!roomId) return false;
   try {
@@ -85,6 +98,29 @@ export async function pushRoomState(roomId, { meta, categories, members, items }
         categories,
         members,
         items,
+        checks: buildChecksMap(items),
+        updatedBy: CLIENT_ID,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+export async function pushItemCheck(roomId, item, memberId = null) {
+  if (!roomId || !item || !item.id) return false;
+  try {
+    const ref = doc(getDb(), 'rooms', roomId);
+    const checkPatch = (item.ownerType === 'all' && memberId)
+      ? { [item.id]: { [memberId]: Boolean(item.checks && item.checks[memberId]) } }
+      : { [item.id]: Boolean(item.checked) };
+    await setDoc(
+      ref,
+      {
+        checks: checkPatch,
         updatedBy: CLIENT_ID,
         updatedAt: serverTimestamp()
       },

@@ -501,7 +501,8 @@ body.modal-open {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 9px 10px;
   border-radius: var(--radius-sm);
   color: var(--text-body);
   text-decoration: none;
@@ -955,7 +956,7 @@ body.modal-open {
 
 @media (min-width: 900px) {
   .item-row .row-actions {
-    opacity: 0.45;
+    opacity: 0.72;
     transition: opacity 0.15s;
   }
   .item-row:hover .row-actions,
@@ -1367,7 +1368,7 @@ body.modal-open {
 }
 
 .sync-badge {
-  margin-top: 8px;
+  margin: 0 0 10px;
   display: inline-flex;
   align-items: center;
   gap: 6px;

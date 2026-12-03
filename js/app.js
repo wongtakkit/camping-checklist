@@ -110,7 +110,7 @@ on('toastAction', 'click', () => {
   }
 });
 
-function saveAndNotify() {
+function saveAndNotify({ checkItem = null, checkMemberId = null } = {}) {
   const res = saveState(state);
   if (!res.ok) {
     showToast('儲存失敗（瀏覽器空間受限），請立即匯出備份！', { isError: true, duration: 5000 });
@@ -124,7 +124,11 @@ function saveAndNotify() {
       : `資料僅儲存於此裝置 · 已儲存 (${t})`;
   }
   if (currentRoomId && !needsJoinConfirm) {
-    void syncRoomToCloud();
+    if (checkItem) {
+      void runCloudSync(fb => fb.pushItemCheck(currentRoomId, checkItem, checkMemberId));
+    } else {
+      void syncRoomToCloud();
+    }
   }
   return true;
 }
@@ -187,12 +191,12 @@ function updateSyncBadge(status) {
   }
 }
 
-async function syncRoomToCloud() {
+async function runCloudSync(taskFn) {
   if (!currentRoomId || needsJoinConfirm) return true;
   try {
     const fb = await loadFirebase();
-    const ok = await fb.pushRoomState(currentRoomId, state);
-    if (!ok) throw new Error('pushRoomState returned false');
+    const ok = await taskFn(fb);
+    if (!ok) throw new Error('cloud sync returned false');
     updateSyncBadge('connected');
     return true;
   } catch (e) {
@@ -205,10 +209,14 @@ async function syncRoomToCloud() {
       isError: true,
       duration: 5000,
       actionLabel: '重試',
-      onAction: () => { void syncRoomToCloud(); }
+      onAction: () => { void runCloudSync(taskFn); }
     });
     return false;
   }
+}
+
+function syncRoomToCloud() {
+  return runCloudSync(fb => fb.pushRoomState(currentRoomId, state));
 }
 
 function applyRemoteRoomData(data) {
@@ -219,6 +227,20 @@ function applyRemoteRoomData(data) {
     state.items = migrateItems(data.items, state.members);
     ensureValidCategories(state.categories, state.items);
     ensureValidOwners(state.members, state.items);
+  }
+  if (data.checks && typeof data.checks === 'object') {
+    state.items.forEach(item => {
+      const entry = data.checks[item.id];
+      if (entry === undefined) return;
+      if (item.ownerType === 'all' && entry && typeof entry === 'object') {
+        if (!item.checks || typeof item.checks !== 'object') item.checks = {};
+        Object.keys(entry).forEach(mId => {
+          item.checks[mId] = Boolean(entry[mId]);
+        });
+      } else if (typeof entry === 'boolean') {
+        item.checked = entry;
+      }
+    });
   }
   saveState(state);
   renderAll(state);
@@ -954,7 +976,7 @@ on('categoriesList', 'click', async e => {
 
   if (action === 'toggle') {
     item.checked = !item.checked;
-    saveAndNotify();
+    saveAndNotify({ checkItem: item });
     updateItemRowInPlace(item, state);
     renderProgress(state);
     renderFilters(state);
@@ -969,7 +991,7 @@ on('categoriesList', 'click', async e => {
     const mId = btn.dataset.memberId;
     if (!item.checks || typeof item.checks !== 'object') item.checks = {};
     item.checks[mId] = !item.checks[mId];
-    saveAndNotify();
+    saveAndNotify({ checkItem: item, checkMemberId: mId });
     updateItemRowInPlace(item, state, mId);
     renderProgress(state);
     renderFilters(state);
