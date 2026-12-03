@@ -73,21 +73,12 @@ export function renderProgress(state) {
 
   const allItems = visibleItems.filter(i => i.ownerType === 'all');
   const allDone = allItems.filter(i => isItemDone(i, members)).length;
-  const sharedItems = visibleItems.filter(i => i.ownerType === 'shared');
-  const sharedDone = sharedItems.filter(i => Boolean(i.checked)).length;
-  const buyRemaining = visibleItems.filter(i => i.buyDay && !isItemDone(i, members)).length;
 
   const allActive = activeFilter === 'allMembers';
-  const sharedActive = activeFilter === 'shared';
-  const buyActive = activeFilter === 'buyDay';
 
   document.getElementById('camperStats').innerHTML = `
     ${memberStatsHtml}
     <button type="button" class="stat-pill-btn pill-both mono-num ${allActive ? 'active' : ''}" data-action="toggle-stat-filter" data-filter="allMembers" aria-pressed="${allActive}">每人必帶 ${allDone}/${allItems.length}</button>
-    <button type="button" class="stat-pill-btn pill-shared mono-num ${sharedActive ? 'active' : ''}" data-action="toggle-stat-filter" data-filter="shared" aria-pressed="${sharedActive}">待填 ${sharedDone}/${sharedItems.length}</button>
-    ${buyRemaining > 0
-      ? `<button type="button" class="stat-pill-btn stat-buy mono-num ${buyActive ? 'active' : ''}" data-action="toggle-stat-filter" data-filter="buyDay" aria-pressed="${buyActive}">${UI_ICONS.cart} 當日買尚欠 ${buyRemaining} 項</button>`
-      : `<button type="button" class="stat-pill-btn stat-po mono-num ${buyActive ? 'active' : ''}" data-action="toggle-stat-filter" data-filter="buyDay" aria-pressed="${buyActive}">${UI_ICONS.cart} 當日買已齊</button>`}
     ${total > 0 && done === total
       ? `<span class="stat-pill stat-po">${UI_ICONS.check} 全部裝備已齊備</span>`
       : ''}
@@ -111,13 +102,16 @@ export function renderFilters(state) {
     { key: 'shared', label: '待填', count: basePool.filter(i => i.ownerType === 'shared').length }
   ];
 
-  document.getElementById('filterRow').innerHTML = defs.map(f => `
+  const filterRow = document.getElementById('filterRow');
+  filterRow.innerHTML = defs.map(f => `
     <button class="filter-chip ${activeFilter === f.key ? 'active' : ''}" data-filter="${escapeHtml(f.key)}" aria-pressed="${activeFilter === f.key}">
       ${f.key === 'buyDay' ? UI_ICONS.cart : ''}
       <span>${escapeHtml(f.label)}</span>
       <span class="filter-count mono-num">${f.count}</span>
     </button>
   `).join('');
+  const atEnd = filterRow.scrollWidth <= filterRow.clientWidth + 2 || (filterRow.scrollLeft + filterRow.clientWidth >= filterRow.scrollWidth - 2);
+  filterRow.classList.toggle('is-at-end', atEnd);
 }
 
 export function matchesFilter(item, state) {
@@ -277,25 +271,35 @@ export function updateToggleAllLabel(state) {
   document.getElementById('btnToggleAll').textContent = anyExpanded ? '全部收合' : '全部展開';
 }
 
-export function renderDesktopToc(visibleCategoriesData) {
+export function renderDesktopToc(visibleCategoriesData, activeCategoryFilter = 'all') {
   const toc = document.getElementById('desktopToc');
   if (!toc) return;
   if (visibleCategoriesData.length === 0) {
     toc.innerHTML = `<p class="desktop-toc-title">分類目錄</p><p style="font-size:12px;color:var(--text-muted);margin:8px;">無符合分類</p>`;
     return;
   }
+  const totalDone = visibleCategoriesData.reduce((sum, c) => sum + c.done, 0);
+  const totalAll = visibleCategoriesData.reduce((sum, c) => sum + c.total, 0);
   toc.innerHTML = `
     <p class="desktop-toc-title">分類目錄</p>
     <ul class="desktop-toc-list">
+      <li>
+        <button type="button" class="desktop-toc-link ${activeCategoryFilter === 'all' ? 'active' : ''}" data-action="toc-filter" data-cat="all" aria-pressed="${activeCategoryFilter === 'all'}">
+          <span class="toc-left">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">全部分類</span>
+          </span>
+          <span class="desktop-toc-count mono-num">${totalDone}/${totalAll}</span>
+        </button>
+      </li>
       ${visibleCategoriesData.map(c => `
         <li>
-          <a class="desktop-toc-link" href="#cat-${escapeHtml(c.id)}">
+          <button type="button" class="desktop-toc-link ${activeCategoryFilter === c.id ? 'active' : ''}" data-action="toc-filter" data-cat="${escapeHtml(c.id)}" aria-pressed="${activeCategoryFilter === c.id}">
             <span class="toc-left">
               <span class="toc-icon">${renderCategorySvg(c.icon, 15)}</span>
               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.name)}</span>
             </span>
             <span class="desktop-toc-count mono-num">${c.done}/${c.total}</span>
-          </a>
+          </button>
         </li>
       `).join('')}
     </ul>
@@ -339,7 +343,11 @@ export function renderCategories(state) {
     : categories.filter(c => c.id === activeCategoryFilter);
 
   const isFiltering = Boolean(searchQuery) || activeFilter !== 'all' || Boolean(activeMemberId) || hideCompleted;
-  const tocData = [];
+  const tocData = categories.map(cat => {
+    const allCatItems = items.filter(i => i.category === cat.id);
+    const catDone = allCatItems.filter(i => isItemDone(i, members)).length;
+    return { id: cat.id, name: cat.name, icon: cat.icon, done: catDone, total: allCatItems.length };
+  });
 
   const cardsHtml = visibleCats.map(cat => {
     const allCatItems = items.filter(i => i.category === cat.id);
@@ -348,7 +356,6 @@ export function renderCategories(state) {
     if (isFiltering && catItems.length === 0) return '';
 
     const catDone = allCatItems.filter(i => isItemDone(i, members)).length;
-    tocData.push({ id: cat.id, name: cat.name, icon: cat.icon, done: catDone, total: allCatItems.length });
     const isCollapsed = Boolean(collapsedCategories[cat.id]) && !searchQuery;
 
     const rowsHtml = catItems.length === 0
@@ -386,7 +393,7 @@ export function renderCategories(state) {
     `;
   }).join('');
 
-  renderDesktopToc(tocData);
+  renderDesktopToc(tocData, activeCategoryFilter);
 
   if (!cardsHtml.trim()) {
     container.innerHTML = `

@@ -625,17 +625,46 @@ on('titleForm', 'submit', e => {
   renderMeta(state.meta);
 });
 
+function updateFilterRowMask() {
+  const el = document.getElementById('filterRow');
+  if (!el) return;
+  const atEnd = el.scrollWidth <= el.clientWidth + 2 || (el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
+  el.classList.toggle('is-at-end', atEnd);
+}
+
+function setFilter(filterKey, { toggle = false } = {}) {
+  state.activeFilter = (toggle && state.activeFilter === filterKey) ? 'all' : filterKey;
+  if (state.activeFilter === 'shared') {
+    state.activeMemberId = null;
+  }
+  renderAll(state);
+  updateFilterRowMask();
+}
+
 on('categoryFilter', 'change', e => {
   state.activeCategoryFilter = e.target.value;
   renderAll(state);
+  updateFilterRowMask();
+});
+
+on('desktopToc', 'click', e => {
+  const btn = e.target.closest('[data-action="toc-filter"]');
+  if (!btn) return;
+  state.activeCategoryFilter = btn.dataset.cat;
+  const sel = document.getElementById('categoryFilter');
+  if (sel) sel.value = state.activeCategoryFilter;
+  renderAll(state);
+  updateFilterRowMask();
 });
 
 on('filterRow', 'click', e => {
   const chip = e.target.closest('.filter-chip');
   if (!chip) return;
-  state.activeFilter = chip.dataset.filter;
-  renderAll(state);
+  setFilter(chip.dataset.filter);
 });
+
+on('filterRow', 'scroll', updateFilterRowMask);
+window.addEventListener('resize', updateFilterRowMask);
 
 const searchInput = document.getElementById('searchInput');
 const searchClear = document.getElementById('searchClear');
@@ -688,12 +717,7 @@ on('camperStats', 'click', e => {
   }
   const statBtn = e.target.closest('[data-action="toggle-stat-filter"]');
   if (statBtn) {
-    const nextFilter = statBtn.dataset.filter;
-    state.activeFilter = state.activeFilter === nextFilter ? 'all' : nextFilter;
-    if (state.activeFilter === 'shared') {
-      state.activeMemberId = null;
-    }
-    renderAll(state);
+    setFilter(statBtn.dataset.filter, { toggle: true });
   }
 });
 
