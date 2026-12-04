@@ -78,11 +78,12 @@ export function renderProgress(state) {
   const sharedDone = sharedItems.filter(i => isItemDone(i, members)).length;
 
   const allActive = activeFilter === 'allMembers';
+  const sharedActive = activeFilter === 'shared';
 
   document.getElementById('camperStats').innerHTML = `
     ${memberStatsHtml}
     <button type="button" class="stat-pill-btn pill-both mono-num ${allActive ? 'active' : ''}" data-action="toggle-stat-filter" data-filter="allMembers" aria-pressed="${allActive}">每人必帶 ${allDone}/${allItems.length}</button>
-    ${sharedItems.length > 0 ? `<span class="stat-pill mono-num" style="background:var(--shared-bg);color:var(--shared-text);border-color:var(--shared-border);">待填 ${sharedDone}/${sharedItems.length}</span>` : ''}
+    ${sharedItems.length > 0 ? `<button type="button" class="stat-pill-btn mono-num ${sharedActive ? 'active' : ''}" data-action="toggle-stat-filter" data-filter="shared" aria-pressed="${sharedActive}" style="background:var(--shared-bg);color:var(--shared-text);border-color:var(--shared-border);">待填 ${sharedDone}/${sharedItems.length}</button>` : ''}
     ${total > 0 && done === total
       ? `<span class="stat-pill stat-po">${UI_ICONS.check} 全部裝備已齊備</span>`
       : ''}
