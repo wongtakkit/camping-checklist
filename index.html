@@ -328,18 +328,22 @@
       <form id="roomForm">
         <div class="form-group">
           <label class="form-label" for="inputRoomId">房間代碼（至少 10 個英數字、- 或 _）</label>
-          <input class="form-control mono-num" id="inputRoomId" placeholder="例如：camp-7k9m-4x2p" autocomplete="off" />
+          <div class="room-input-row">
+            <input class="form-control mono-num" id="inputRoomId" placeholder="例如：camp-7k9m-4x2p" autocomplete="off" />
+            <button type="button" class="btn-random-inline" id="btnRandomRoom" title="自動建立高隨機防撞房間">隨機建立</button>
+          </div>
         </div>
-        <button type="button" class="btn-save-next-link" id="btnRandomRoom" style="margin-top:0; margin-bottom:12px;">隨機建立新房（防撞碼）</button>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" id="btnLeaveRoom" style="display:none;">離開房間</button>
           <button type="submit" class="btn-primary">加入 / 連線房間</button>
         </div>
-        <button type="button" class="btn-save-next-link" id="btnCopyRoomLink" style="display:none;">複製房間邀請連結</button>
-        <button type="button" class="btn-danger-ghost" id="btnDeleteRoom" style="display:none;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          刪除雲端房間
-        </button>
+        <button type="button" class="btn-outline-full" id="btnCopyRoomLink" style="display:none;">複製房間邀請連結</button>
+        <div class="room-danger-zone" id="roomDangerZone" style="display:none;">
+          <button type="button" class="btn-danger-text" id="btnDeleteRoom">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            刪除雲端房間
+          </button>
+        </div>
       </form>
     </div>
   </div>

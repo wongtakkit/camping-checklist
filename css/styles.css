@@ -1718,6 +1718,88 @@ body.modal-open {
   border-color: var(--pine-deep);
 }
 
+.room-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.room-input-row .form-control {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-random-inline {
+  flex-shrink: 0;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-mist);
+  color: var(--pine-deep);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn-random-inline:hover {
+  background: var(--po-bg);
+  border-color: var(--pine-mid);
+}
+
+.btn-outline-full {
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.btn-outline-full:hover {
+  background: var(--bg-mist);
+}
+
+.room-danger-zone {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-frost);
+}
+
+.btn-danger-text {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: transparent;
+  color: var(--danger-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s;
+}
+
+.btn-danger-text:hover {
+  background: var(--danger-bg);
+}
+
 .toast {
   position: fixed;
   left: 50%;

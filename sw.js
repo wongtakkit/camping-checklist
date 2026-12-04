@@ -1,4 +1,4 @@
-const CACHE_NAME = 'camping-checklist-v12';
+const CACHE_NAME = 'camping-checklist-v13';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

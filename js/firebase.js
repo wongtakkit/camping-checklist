@@ -111,17 +111,6 @@ export async function pushRoomState(roomId, { meta, categories, members, items }
   }
 }
 
-export async function deleteRoom(roomId) {
-  if (!roomId) return false;
-  try {
-    const ref = doc(getDb(), 'rooms', roomId);
-    await deleteDoc(ref);
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
 export async function pushItemCheck(roomId, item, memberId = null) {
   if (!roomId || !item || !item.id) return false;
   try {
@@ -143,6 +132,7 @@ export async function pushItemCheck(roomId, item, memberId = null) {
     return false;
   }
 }
+
 
 export async function deleteRoom(roomId) {
   if (!roomId) return false;

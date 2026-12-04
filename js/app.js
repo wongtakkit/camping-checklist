@@ -1371,7 +1371,8 @@ function openRoomModal() {
   document.getElementById('inputRoomId').value = currentRoomId || '';
   document.getElementById('btnLeaveRoom').style.display = currentRoomId ? 'inline-flex' : 'none';
   document.getElementById('btnCopyRoomLink').style.display = currentRoomId ? 'inline-flex' : 'none';
-  document.getElementById('btnDeleteRoom').style.display = currentRoomId ? 'inline-flex' : 'none';
+  const dangerZone = document.getElementById('roomDangerZone');
+  if (dangerZone) dangerZone.style.display = currentRoomId ? 'block' : 'none';
   openModalEl('roomModal', '#inputRoomId');
 }
 
