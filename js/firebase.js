@@ -75,12 +75,17 @@ export function subscribeRoom(roomId, { onRemoteUpdate, onMissingRoom, onStatus 
   }
 }
 
-function buildChecksMap(items = []) {
+function buildChecksMap(items = [], members = []) {
   const checks = {};
   for (const item of items) {
     if (!item || !item.id) continue;
     if (item.ownerType === 'all') {
-      checks[item.id] = item.checks && typeof item.checks === 'object' ? { ...item.checks } : {};
+      const mChecks = {};
+      for (const m of members) {
+        if (!m || !m.id) continue;
+        mChecks[m.id] = Boolean(item.checks && item.checks[m.id]);
+      }
+      checks[item.id] = mChecks;
     } else {
       checks[item.id] = Boolean(item.checked);
     }
@@ -99,11 +104,10 @@ export async function pushRoomState(roomId, { meta, categories, members, items }
         categories,
         members,
         items,
-        checks: buildChecksMap(items),
+        checks: buildChecksMap(items, members),
         updatedBy: CLIENT_ID,
         updatedAt: serverTimestamp()
-      },
-      { merge: true }
+      }
     );
     return true;
   } catch (e) {

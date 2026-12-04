@@ -82,6 +82,7 @@ function showToast(msg, { isError = false, actionLabel = '', onAction = null, du
   const actionBtn = document.getElementById('toastAction');
 
   msgEl.textContent = msg;
+  el.setAttribute('role', isError ? 'alert' : 'status');
   el.classList.toggle('error', isError);
 
   if (actionLabel && typeof onAction === 'function') {
@@ -98,7 +99,7 @@ function showToast(msg, { isError = false, actionLabel = '', onAction = null, du
   showToast._timer = setTimeout(() => {
     el.classList.remove('show');
     toastActionCallback = null;
-  }, actionLabel ? Math.max(duration, 4500) : duration);
+  }, actionLabel ? Math.max(duration, 8000) : duration);
 }
 
 on('toastAction', 'click', () => {
@@ -190,14 +191,17 @@ let joinConfirmInFlight = false;
 
 function updateSyncBadge(status) {
   const badge = document.getElementById('syncBadge');
+  const headerBtn = document.getElementById('btnSyncHeader');
+  if (headerBtn) {
+    headerBtn.classList.toggle('is-online', Boolean(currentRoomId) && status !== 'offline' && status !== 'error');
+    headerBtn.classList.toggle('is-offline', Boolean(currentRoomId) && (status === 'offline' || status === 'error'));
+  }
   if (!badge) return;
-  badge.style.display = 'inline-flex';
   if (!currentRoomId) {
-    badge.classList.add('local');
-    badge.classList.remove('offline');
-    badge.textContent = '本機模式 · 開啟同步房間';
+    badge.style.display = 'none';
     return;
   }
+  badge.style.display = 'inline-flex';
   badge.classList.remove('local');
   badge.classList.toggle('offline', status === 'offline' || status === 'error');
   if (status === 'connecting') {
@@ -262,11 +266,14 @@ function applyRemoteRoomData(data) {
       }
     });
   }
+  if (state.activeMemberId && !state.members.some(m => m.id === state.activeMemberId)) {
+    state.activeMemberId = null;
+  }
   saveState(state);
   renderAll(state);
 }
 
-async function connectToRoom(roomId, { requireConfirmIfNonEmpty = false } = {}) {
+async function connectToRoom(roomId, { requireConfirmIfNonEmpty = false, allowCreateIfMissing = false } = {}) {
   const seq = ++roomConnectSeq;
   if (unsubscribeRoom) {
     unsubscribeRoom();
@@ -299,12 +306,28 @@ async function connectToRoom(roomId, { requireConfirmIfNonEmpty = false } = {}) 
     onStatus: status => {
       if (seq === roomConnectSeq) updateSyncBadge(status);
     },
-    onMissingRoom: () => {
-      if (seq !== roomConnectSeq) return;
+    onMissingRoom: async () => {
+      if (seq !== roomConnectSeq || joinConfirmInFlight) return;
       if (hasReceivedSnapshot || wasAlreadyJoined) {
         void connectToRoom(null);
         showToast('此同步房間已被刪除，已切換為本機模式保留副本', { duration: 4500 });
         return;
+      }
+      if (!allowCreateIfMissing) {
+        joinConfirmInFlight = true;
+        const createOk = await showConfirmDialog({
+          title: '找不到同步房間',
+          message: `雲端找不到房間「${roomId}」（可能代碼有誤或已被刪除）。\n\n是否要以此代碼建立全新同步房間？`,
+          confirmLabel: '建立新房間',
+          isDanger: false
+        });
+        joinConfirmInFlight = false;
+        if (seq !== roomConnectSeq) return;
+        if (!createOk) {
+          await connectToRoom(null);
+          showToast('已取消連線，保留本機清單');
+          return;
+        }
       }
       hasReceivedSnapshot = true;
       needsJoinConfirm = false;
@@ -316,11 +339,14 @@ async function connectToRoom(roomId, { requireConfirmIfNonEmpty = false } = {}) 
       if (seq !== roomConnectSeq || joinConfirmInFlight) return;
       if (needsJoinConfirm) {
         const remoteCount = Array.isArray(data.items) ? data.items.length : 0;
-        if (remoteCount > 0) {
+        if (remoteCount > 0 || state.items.length > 0) {
           joinConfirmInFlight = true;
+          const msg = remoteCount > 0
+            ? `房間「${roomId}」已有 ${remoteCount} 項裝備，加入後會取代你目前的本機清單。\n\n確認加入前會先自動下載一份本機備份檔。`
+            : `房間「${roomId}」目前是空的（0 項裝備），而你本機有 ${state.items.length} 項裝備。\n\n加入並套用空房間前會先自動下載一份本機備份檔。`;
           const ok = await showConfirmDialog({
             title: '加入同步房間',
-            message: `房間「${roomId}」已有 ${remoteCount} 項裝備，加入後會取代你目前的本機清單。\n\n確認加入前會先自動下載一份本機備份檔。`,
+            message: msg,
             confirmLabel: '備份並加入',
             isDanger: false
           });
@@ -358,6 +384,10 @@ function getFocusableElements(container) {
 function openModalEl(modalId, focusSelector = null) {
   const el = document.getElementById(modalId);
   if (!el) return;
+  if (modalStack.length > 0) {
+    const prevTop = document.getElementById(modalStack[modalStack.length - 1].id);
+    if (prevTop && prevTop !== el) prevTop.setAttribute('inert', '');
+  }
   if (!modalStack.some(entry => entry.id === modalId)) {
     modalStack.push({ id: modalId, opener: document.activeElement });
   }
@@ -387,8 +417,15 @@ function closeModalEl(modalId) {
   }
   if (modalStack.length > 0) {
     const topEl = document.getElementById(modalStack[modalStack.length - 1].id);
-    const first = topEl && getFocusableElements(topEl)[0];
-    if (first) first.focus();
+    if (topEl) {
+      topEl.removeAttribute('inert');
+      if (opener && topEl.contains(opener) && typeof opener.focus === 'function') {
+        opener.focus();
+      } else {
+        const first = getFocusableElements(topEl)[0];
+        if (first) first.focus();
+      }
+    }
   } else if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
     opener.focus();
   }
@@ -429,7 +466,7 @@ document.addEventListener('keydown', e => {
 
 function closeAllCatMenus() {
   document.querySelectorAll('.cat-more-menu.open').forEach(m => m.classList.remove('open'));
-  document.querySelectorAll('[data-action="more-cat"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('[data-action="more-cat"], #btnToolbarMore').forEach(b => b.setAttribute('aria-expanded', 'false'));
 }
 
 // Custom Confirm / Alert Sheet (#13)
@@ -451,7 +488,7 @@ function showConfirmDialog({ title = '確認操作', message = '', confirmLabel 
     const okBtn = document.getElementById('btnConfirmOk');
     const cancelBtn = document.getElementById('btnConfirmCancel');
     okBtn.textContent = confirmLabel;
-    okBtn.style.background = isDanger ? '#BE123C' : 'var(--pine-deep)';
+    okBtn.style.background = isDanger ? 'var(--danger-fill)' : 'var(--pine-deep)';
     cancelBtn.style.display = showCancel ? 'inline-flex' : 'none';
     openModalEl('confirmModal', showCancel ? '#btnConfirmCancel' : '#btnConfirmOk');
   });
@@ -498,8 +535,16 @@ function openItemModal(item = null, presetCategoryId = null) {
   document.getElementById('inputNote').value = item ? (item.note || '') : '';
   document.getElementById('inputBuyDay').checked = item ? Boolean(item.buyDay) : false;
 
-  selectedOwnerTypeInModal = item ? item.ownerType : 'shared';
-  selectedOwnerIdInModal = item ? (item.ownerId || '') : '';
+  if (item) {
+    selectedOwnerTypeInModal = item.ownerType;
+    selectedOwnerIdInModal = item.ownerId || '';
+  } else if (state.activeMemberId && state.members.some(m => m.id === state.activeMemberId)) {
+    selectedOwnerTypeInModal = 'member';
+    selectedOwnerIdInModal = state.activeMemberId;
+  } else {
+    selectedOwnerTypeInModal = 'shared';
+    selectedOwnerIdInModal = '';
+  }
   renderOwnerGrid();
 
   document.getElementById('btnSaveAndNext').style.display = item ? 'none' : 'inline-flex';
@@ -557,7 +602,6 @@ function saveItemFromModal(keepOpen = false) {
       if (!item.checks) item.checks = {};
       targetItem = item;
     }
-    showToast('已更新裝備');
   } else {
     targetItem = {
       id: 'i_' + Date.now(),
@@ -571,7 +615,12 @@ function saveItemFromModal(keepOpen = false) {
       checked: false,
       checks: {}
     };
-    state.items.push(targetItem);
+    const firstDoneIdx = state.items.findIndex(i => i.category === category && isItemDone(i, state.members));
+    if (firstDoneIdx !== -1) {
+      state.items.splice(firstDoneIdx, 0, targetItem);
+    } else {
+      state.items.push(targetItem);
+    }
     state.collapsedCategories[category] = false;
     saveCollapsed(state.collapsedCategories);
   }
@@ -579,8 +628,8 @@ function saveItemFromModal(keepOpen = false) {
   const savedOk = saveAndNotify();
   renderAll(state);
 
-  if (savedOk && !id && targetItem && !matchesFilter(targetItem, state)) {
-    showToast(`已新增「${targetItem.name}」，但被目前篩選隱藏`, {
+  if (savedOk && targetItem && !matchesFilter(targetItem, state)) {
+    showToast(`已${id ? '更新' : '新增'}「${targetItem.name}」，但被目前篩選隱藏`, {
       actionLabel: '顯示',
       onAction: () => {
         resetAllFilters();
@@ -589,8 +638,8 @@ function saveItemFromModal(keepOpen = false) {
         renderAll(state);
       }
     });
-  } else if (savedOk && !id) {
-    showToast('已新增裝備');
+  } else if (savedOk) {
+    showToast(id ? '已更新裝備' : '已新增裝備');
   }
 
   if (keepOpen && !id) {
@@ -603,7 +652,12 @@ function saveItemFromModal(keepOpen = false) {
     closeModalEl('itemModal');
     if (targetItem) {
       const editBtn = document.querySelector(`.item-row[data-id="${CSS.escape(targetItem.id)}"] [data-action="edit"]`);
-      if (editBtn) editBtn.focus();
+      if (editBtn) {
+        editBtn.focus();
+      } else {
+        const catBtn = document.querySelector(`#cat-${CSS.escape(category)} [data-action="accordion"]`);
+        if (catBtn) catBtn.focus();
+      }
     }
   }
 }
@@ -766,6 +820,7 @@ function downloadBackupJson(prefix = 'camping-checklist') {
 
 // Event Listeners
 on('btnEditTitleIcon', 'click', openTitleModal);
+on('btnEditTitleMenu', 'click', openTitleModal);
 on('btnCloseTitleModal', 'click', () => closeModalEl('titleModal'));
 on('btnCancelTitleModal', 'click', () => closeModalEl('titleModal'));
 on('titleModal', 'click', e => {
@@ -839,11 +894,29 @@ searchClear.addEventListener('click', () => {
   renderCategories(state);
 });
 
-on('btnSortDone', 'click', () => {
+function handleSortDone() {
   sortCompletedToBottom(state);
   saveAndNotify();
   renderCategories(state);
   showToast('已完成項目已整理到底部');
+}
+
+on('btnSortDone', 'click', handleSortDone);
+on('btnSortDoneMobile', 'click', () => {
+  closeAllCatMenus();
+  handleSortDone();
+});
+
+on('btnToolbarMore', 'click', e => {
+  e.stopPropagation();
+  const menu = document.getElementById('toolbarMoreMenu');
+  const isOpen = menu.classList.contains('open');
+  closeAllCatMenus();
+  closeSettingsMenu();
+  if (!isOpen) {
+    menu.classList.add('open');
+    e.currentTarget.setAttribute('aria-expanded', 'true');
+  }
 });
 
 on('btnAddCategoryInline', 'click', () => openCategoryModal(null));
@@ -1299,6 +1372,9 @@ on('importFile', 'change', e => {
       state.items = migrateItems(rawItems, state.members);
       const orphanCatCount = ensureValidCategories(state.categories, state.items);
       const orphanOwnerCount = ensureValidOwners(state.members, state.items);
+      if (state.activeMemberId && !state.members.some(m => m.id === state.activeMemberId)) {
+        state.activeMemberId = null;
+      }
 
       saveAndNotify();
       renderAll(state);
@@ -1376,6 +1452,7 @@ function openRoomModal() {
   openModalEl('roomModal', '#inputRoomId');
 }
 
+on('btnSyncHeader', 'click', openRoomModal);
 on('syncBadge', 'click', openRoomModal);
 on('btnRoomSync', 'click', openRoomModal);
 on('btnCloseRoomModal', 'click', () => closeModalEl('roomModal'));
@@ -1386,16 +1463,13 @@ on('roomModal', 'click', e => {
 on('btnRandomRoom', 'click', () => {
   const newId = generateRandomRoomId();
   localStorage.removeItem(ROOM_JOINED_KEY);
-  void connectToRoom(newId, { requireConfirmIfNonEmpty: false });
-  closeModalEl('roomModal');
-  showToast(`已建立隨機房間：${newId}`, {
-    duration: 5000,
-    actionLabel: '複製邀請連結',
-    onAction: async () => {
-      const ok = await copyTextToClipboard(window.location.href);
-      showToast(ok ? '已複製房間邀請連結' : '複製失敗，請手動複製網址', { isError: !ok });
-    }
-  });
+  document.getElementById('inputRoomId').value = newId;
+  void connectToRoom(newId, { requireConfirmIfNonEmpty: false, allowCreateIfMissing: true });
+  document.getElementById('btnLeaveRoom').style.display = 'inline-flex';
+  document.getElementById('btnCopyRoomLink').style.display = 'inline-flex';
+  const dangerZone = document.getElementById('roomDangerZone');
+  if (dangerZone) dangerZone.style.display = 'block';
+  showToast(`已建立隨機房間：${newId}`, { duration: 4000 });
 });
 
 on('roomForm', 'submit', e => {

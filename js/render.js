@@ -68,17 +68,21 @@ export function renderProgress(state) {
     const mAssigned = visibleItems.filter(i => i.ownerType === 'member' && i.ownerId === m.id);
     const mDone = mAssigned.filter(i => Boolean(i.checked)).length;
     const isSel = activeMemberId === m.id;
-    return `<button type="button" class="stat-pill-btn mono-num ${isSel ? 'active' : ''}" data-action="toggle-member-view" data-member-id="${escapeHtml(m.id)}" aria-pressed="${isSel}" title="點擊切換「${escapeHtml(m.name)}」視角" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">${escapeHtml(m.name)} 負責 ${mDone}/${mAssigned.length}</button>`;
+    const label = mAssigned.length === 0 ? `${escapeHtml(m.name)} · 未分配` : `${escapeHtml(m.name)} 負責 ${mDone}/${mAssigned.length}`;
+    return `<button type="button" class="stat-pill-btn mono-num ${isSel ? 'active' : ''}" data-action="toggle-member-view" data-member-id="${escapeHtml(m.id)}" aria-pressed="${isSel}" title="點擊切換「${escapeHtml(m.name)}」視角" style="background:var(--m-${m.color}-bg);color:var(--m-${m.color}-text);border-color:var(--m-${m.color}-border);">${label}</button>`;
   }).join('');
 
   const allItems = visibleItems.filter(i => i.ownerType === 'all');
   const allDone = allItems.filter(i => isItemDone(i, members)).length;
+  const sharedItems = visibleItems.filter(i => i.ownerType === 'shared');
+  const sharedDone = sharedItems.filter(i => isItemDone(i, members)).length;
 
   const allActive = activeFilter === 'allMembers';
 
   document.getElementById('camperStats').innerHTML = `
     ${memberStatsHtml}
     <button type="button" class="stat-pill-btn pill-both mono-num ${allActive ? 'active' : ''}" data-action="toggle-stat-filter" data-filter="allMembers" aria-pressed="${allActive}">每人必帶 ${allDone}/${allItems.length}</button>
+    ${sharedItems.length > 0 ? `<span class="stat-pill mono-num" style="background:var(--shared-bg);color:var(--shared-text);border-color:var(--shared-border);">待填 ${sharedDone}/${sharedItems.length}</span>` : ''}
     ${total > 0 && done === total
       ? `<span class="stat-pill stat-po">${UI_ICONS.check} 全部裝備已齊備</span>`
       : ''}
@@ -102,10 +106,18 @@ export function renderProgress(state) {
 }
 
 export function renderFilters(state) {
-  const { items, members, activeCategoryFilter, activeMemberId, activeFilter } = state;
+  const { items, members, categories, activeCategoryFilter, activeMemberId, activeFilter, hideCompleted, searchQuery } = state;
+  const q = (searchQuery || '').toLowerCase();
   const basePool = items.filter(i => {
+    if (hideCompleted && isItemDone(i, members)) return false;
     if (activeCategoryFilter !== 'all' && i.category !== activeCategoryFilter) return false;
     if (activeMemberId && !(i.ownerType === 'all' || (i.ownerType === 'member' && i.ownerId === activeMemberId))) return false;
+    if (q) {
+      const catObj = categories.find(c => c.id === i.category);
+      const catName = catObj ? catObj.name : i.category;
+      const hay = `${i.name} ${i.note || ''} ${catName}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     return true;
   });
 

@@ -32,6 +32,9 @@
           </div>
         </div>
         <div class="header-actions">
+          <button type="button" class="icon-btn header-sync-btn" id="btnSyncHeader" title="多人同步房間" aria-label="多人同步房間">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          </button>
           <button class="btn-copy-label" id="btnCopySummary" title="整理並分享目前未完成清單" aria-label="分享待辦">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             <span>分享待辦</span>
@@ -44,6 +47,10 @@
               <button type="button" class="cat-more-item" id="btnRoomSync">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
                 多人同步房間
+              </button>
+              <button type="button" class="cat-more-item" id="btnEditTitleMenu">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                編輯清單標題
               </button>
               <button type="button" class="cat-more-item" id="btnAddCategory">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
@@ -86,7 +93,7 @@
       </div>
     </header>
 
-    <button type="button" class="sync-badge local" id="syncBadge" aria-live="polite" title="設定多人同步房間">本機模式 · 開啟同步房間</button>
+    <button type="button" class="sync-badge" id="syncBadge" aria-live="polite" title="設定多人同步房間" style="display:none;"></button>
 
     <section class="progress-card" aria-label="準備進度">
       <div class="progress-top">
@@ -127,12 +134,25 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
           隱藏已完成
         </button>
-        <button class="text-btn text-btn-outline" id="btnSortDone" title="將已完成項目整理到底部">
+        <button class="text-btn text-btn-outline toolbar-desktop-only" id="btnSortDone" title="將已完成項目整理到底部">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/><path d="m3 17 3 3 3-3"/><path d="M6 18V4"/></svg>
           整理已完成
         </button>
       </div>
-      <button class="text-btn" id="btnToggleAll">全部收合</button>
+      <div class="toolbar-right">
+        <button class="text-btn" id="btnToggleAll">全部收合</button>
+        <div class="toolbar-more-wrap">
+          <button type="button" class="icon-btn toolbar-more-btn" id="btnToolbarMore" title="更多列表操作" aria-label="更多列表操作" aria-expanded="false" aria-controls="toolbarMoreMenu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          </button>
+          <div class="cat-more-menu" id="toolbarMoreMenu">
+            <button type="button" class="cat-more-item" id="btnSortDoneMobile">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/><path d="m3 17 3 3 3-3"/><path d="M6 18V4"/></svg>
+              整理已完成到底部
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="member-view-banner" id="memberViewBanner" style="display:none;" role="status" aria-live="polite"></div>
@@ -143,9 +163,12 @@
     </div>
   </div>
 
-  <button class="fab" id="btnAdd" aria-label="新增裝備" title="新增裝備">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-  </button>
+  <div class="bottom-bar-wrap">
+    <button class="fab" id="btnAdd" aria-label="新增裝備" title="新增裝備">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span class="fab-label">新增裝備</span>
+    </button>
+  </div>
 
   <!-- Item Modal -->
   <div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle" inert>
@@ -324,7 +347,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <p class="confirm-msg">使用隨機高熵房碼或輸入至少 10 字元代碼（避免被外人撞入），即可與朋友即時同步勾選及編輯裝備；留空則返回僅本機儲存。</p>
+      <p class="confirm-msg">使用系統隨機產生的房碼，或輸入至少 10 個字元的自訂代碼，即可與朋友即時同步勾選及編輯裝備；留空則返回僅本機儲存。</p>
       <form id="roomForm">
         <div class="form-group">
           <label class="form-label" for="inputRoomId">房間代碼（至少 10 個英數字、- 或 _）</label>
