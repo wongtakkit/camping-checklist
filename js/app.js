@@ -884,6 +884,7 @@ const searchClear = document.getElementById('searchClear');
 searchInput.addEventListener('input', e => {
   state.searchQuery = e.target.value.trim();
   searchClear.classList.toggle('visible', state.searchQuery.length > 0);
+  renderFilters(state);
   renderCategories(state);
 });
 
@@ -891,6 +892,7 @@ searchClear.addEventListener('click', () => {
   searchInput.value = '';
   state.searchQuery = '';
   searchClear.classList.remove('visible');
+  renderFilters(state);
   renderCategories(state);
 });
 
@@ -927,6 +929,7 @@ on('btnToggleHideDone', 'click', () => {
     localStorage.setItem(HIDE_DONE_KEY, JSON.stringify(state.hideCompleted));
   } catch (e) {}
   syncHideDoneButton();
+  renderFilters(state);
   renderCategories(state);
 });
 

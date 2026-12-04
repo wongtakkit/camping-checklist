@@ -772,10 +772,6 @@ body.modal-open {
   background: #F9F6EE;
 }
 
-.item-row.done .badges-row {
-  opacity: 0.85;
-}
-
 .item-row.fading-out {
   opacity: 0;
   transform: translateX(12px);
@@ -1471,7 +1467,8 @@ body.modal-open {
   .brand-title-row {
     gap: 2px;
   }
-  .brand-edit-btn {
+  .header-sticky .brand-edit-btn,
+  .header-sticky .header-sync-btn {
     display: none;
   }
   .header-actions {
@@ -1837,8 +1834,15 @@ body.modal-open {
   height: 44px;
 }
 
-.btn-danger-solid {
+.btn-danger-solid,
+.btn-primary.btn-danger-solid {
   background: var(--danger-fill);
+}
+
+.btn-danger-solid:hover,
+.btn-primary.btn-danger-solid:hover {
+  background: var(--danger-fill);
+  filter: brightness(1.06);
 }
 
 .text-btn.active-toggle {
