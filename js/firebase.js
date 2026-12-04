@@ -4,6 +4,7 @@ import {
   doc,
   onSnapshot,
   setDoc,
+  deleteDoc,
   serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
@@ -110,6 +111,17 @@ export async function pushRoomState(roomId, { meta, categories, members, items }
   }
 }
 
+export async function deleteRoom(roomId) {
+  if (!roomId) return false;
+  try {
+    const ref = doc(getDb(), 'rooms', roomId);
+    await deleteDoc(ref);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 export async function pushItemCheck(roomId, item, memberId = null) {
   if (!roomId || !item || !item.id) return false;
   try {
@@ -126,6 +138,17 @@ export async function pushItemCheck(roomId, item, memberId = null) {
       },
       { merge: true }
     );
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+export async function deleteRoom(roomId) {
+  if (!roomId) return false;
+  try {
+    const ref = doc(getDb(), 'rooms', roomId);
+    await deleteDoc(ref);
     return true;
   } catch (e) {
     return false;

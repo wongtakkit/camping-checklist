@@ -135,6 +135,23 @@ function saveAndNotify({ checkItem = null, checkMemberId = null } = {}) {
 
 // Firebase Room Sync (lazy-loaded so offline startup never blocks on cross-origin modules)
 const ROOM_JOINED_KEY = 'camping_checklist_joined_room_v1';
+const MIN_ROOM_ID_LENGTH = 10;
+
+function generateRandomRoomId() {
+  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const bytes = new Uint8Array(8);
+  if (window.crypto && window.crypto.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  let code = '';
+  for (let i = 0; i < bytes.length; i++) {
+    code += alphabet[bytes[i] % alphabet.length];
+    if (i === 3) code += '-';
+  }
+  return `camp-${code}`;
+}
 let firebaseModulePromise = null;
 
 function getRoomIdFromUrl() {
@@ -275,17 +292,27 @@ async function connectToRoom(roomId, { requireConfirmIfNonEmpty = false } = {}) 
   }
   if (seq !== roomConnectSeq || currentRoomId !== roomId) return;
 
+  let hasReceivedSnapshot = false;
+  const wasAlreadyJoined = localStorage.getItem(ROOM_JOINED_KEY) === currentRoomId;
+
   unsubscribeRoom = fb.subscribeRoom(currentRoomId, {
     onStatus: status => {
       if (seq === roomConnectSeq) updateSyncBadge(status);
     },
     onMissingRoom: () => {
       if (seq !== roomConnectSeq) return;
+      if (hasReceivedSnapshot || wasAlreadyJoined) {
+        void connectToRoom(null);
+        showToast('此同步房間已被刪除，已切換為本機模式保留副本', { duration: 4500 });
+        return;
+      }
+      hasReceivedSnapshot = true;
       needsJoinConfirm = false;
       localStorage.setItem(ROOM_JOINED_KEY, currentRoomId);
       void syncRoomToCloud();
     },
     onRemoteUpdate: async data => {
+      hasReceivedSnapshot = true;
       if (seq !== roomConnectSeq || joinConfirmInFlight) return;
       if (needsJoinConfirm) {
         const remoteCount = Array.isArray(data.items) ? data.items.length : 0;
@@ -1344,6 +1371,7 @@ function openRoomModal() {
   document.getElementById('inputRoomId').value = currentRoomId || '';
   document.getElementById('btnLeaveRoom').style.display = currentRoomId ? 'inline-flex' : 'none';
   document.getElementById('btnCopyRoomLink').style.display = currentRoomId ? 'inline-flex' : 'none';
+  document.getElementById('btnDeleteRoom').style.display = currentRoomId ? 'inline-flex' : 'none';
   openModalEl('roomModal', '#inputRoomId');
 }
 
@@ -1352,6 +1380,21 @@ on('btnRoomSync', 'click', openRoomModal);
 on('btnCloseRoomModal', 'click', () => closeModalEl('roomModal'));
 on('roomModal', 'click', e => {
   if (e.target.id === 'roomModal') closeModalEl('roomModal');
+});
+
+on('btnRandomRoom', 'click', () => {
+  const newId = generateRandomRoomId();
+  localStorage.removeItem(ROOM_JOINED_KEY);
+  void connectToRoom(newId, { requireConfirmIfNonEmpty: false });
+  closeModalEl('roomModal');
+  showToast(`已建立隨機房間：${newId}`, {
+    duration: 5000,
+    actionLabel: '複製邀請連結',
+    onAction: async () => {
+      const ok = await copyTextToClipboard(window.location.href);
+      showToast(ok ? '已複製房間邀請連結' : '複製失敗，請手動複製網址', { isError: !ok });
+    }
+  });
 });
 
 on('roomForm', 'submit', e => {
@@ -1365,6 +1408,11 @@ on('roomForm', 'submit', e => {
     return;
   }
   const isNewRoom = clean !== currentRoomId;
+  if (isNewRoom && clean.length < MIN_ROOM_ID_LENGTH) {
+    showToast(`房碼至少需 ${MIN_ROOM_ID_LENGTH} 個字元以防撞房，建議按「隨機建立新房」`, { isError: true, duration: 4000 });
+    document.getElementById('inputRoomId').focus();
+    return;
+  }
   void connectToRoom(clean, { requireConfirmIfNonEmpty: isNewRoom });
   closeModalEl('roomModal');
   showToast(isNewRoom ? `正在連線同步房間：${clean}` : `已維持連線：${clean}`);
@@ -1374,6 +1422,34 @@ on('btnLeaveRoom', 'click', () => {
   void connectToRoom(null);
   closeModalEl('roomModal');
   showToast('已離開同步房間');
+});
+
+on('btnDeleteRoom', 'click', async () => {
+  if (!currentRoomId) return;
+  const targetRoom = currentRoomId;
+  const ok = await showConfirmDialog({
+    title: '刪除雲端房間',
+    message: `確定要永久刪除雲端房間「${targetRoom}」嗎？\n\n所有成員的即時同步將會中斷，但各自裝置仍會保留一份本機清單副本。`,
+    confirmLabel: '永久刪除',
+    isDanger: true
+  });
+  if (!ok) return;
+
+  if (unsubscribeRoom) {
+    unsubscribeRoom();
+    unsubscribeRoom = null;
+  }
+  try {
+    const fb = await loadFirebase();
+    const deleted = await fb.deleteRoom(targetRoom);
+    if (!deleted) throw new Error('deleteRoom failed');
+    await connectToRoom(null);
+    closeModalEl('roomModal');
+    showToast('已刪除雲端房間，本機已保留清單副本');
+  } catch (e) {
+    void connectToRoom(targetRoom);
+    showToast('刪除雲端房間失敗，請檢查網路連線', { isError: true });
+  }
 });
 
 on('btnCopyRoomLink', 'click', async () => {
